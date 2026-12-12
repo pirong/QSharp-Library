@@ -47,6 +47,15 @@ namespace QSharp.Win32.Tests
             public UIntPtr SpinCount;
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct CompletionPortEntry
+        {
+            public UIntPtr Key;
+            public IntPtr Overlapped;
+            public UIntPtr Internal;
+            public uint BytesTransferred;
+        }
+
         private sealed record TestCase(
             string Name, Func<QuantumSimulator, Task> Run, string Source = null, params string[] Operations);
 
@@ -101,8 +110,14 @@ namespace QSharp.Win32.Tests
                     "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyExtendedFileSearchAndLocks)),
                 new("Symbolic links", sim => WithTempDirectory(root => VerifyExtendedSymbolicLinks.Run(sim, root)),
                     "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyExtendedSymbolicLinks)),
-                new("I/O control", sim => WithTempDirectory(root => VerifyExtendedIoControl.Run(sim, root)),
+                new("I/O control", TestIoControl,
                     "System/IO/IOTests.qs", nameof(VerifyExtendedIoControl)),
+                new("I/O completion port", TestCompletionPort,
+                    "System/IO/IOTests.qs", nameof(VerifyCompletionPort)),
+                new("Load and release a system DLL", sim => VerifyLibraryLoading.Run(sim),
+                    "System/LibraryLoader/LibraryLoaderTests.qs", nameof(VerifyLibraryLoading)),
+                new("File encryption status", sim => WithTempDirectory(root => VerifyFileEncryptionStatus.Run(sim, root)),
+                    "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyFileEncryptionStatus)),
                 new("WOF queries", sim => WithTempDirectory(root => VerifyExtendedWofQueries.Run(sim, root)),
                     "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyExtendedWofQueries)),
                 new("Environment variables and buffer sizes", TestEnvironment, "System/Environment/EnvironmentTests.qs", nameof(VerifyEnvironment)),
@@ -156,7 +171,7 @@ namespace QSharp.Win32.Tests
                 new("Anonymous pipe round trip", sim => VerifyAnonymousPipe.Run(sim),
                     "System/Pipes/PipesTests.qs", nameof(VerifyAnonymousPipe)),
                 new("Named pipe connection and client identity",
-                    sim => VerifyNamedPipe.Run(sim, @"\\.\pipe\" + UniqueName("pipe")),
+                    TestNamedPipe,
                     "System/Pipes/PipesTests.qs", nameof(VerifyNamedPipe)),
                 new("Named pipe message transaction", TestPipeTransaction,
                     "System/Pipes/PipesTests.qs", nameof(VerifyPipeTransaction)),
@@ -184,12 +199,12 @@ namespace QSharp.Win32.Tests
             Dictionary<string, string> nativeExports;
             try
             {
-                nativeExports = ThreadingExports.Verify(operations);
-                Console.WriteLine($"PASS Native Threading exports ({nativeExports.Count} entry points)");
+                nativeExports = NativeExports.Verify(operations);
+                Console.WriteLine($"PASS Native exports ({nativeExports.Count} entry points)");
             }
             catch (Exception exception)
             {
-                Console.Error.WriteLine($"FAIL Native Threading exports{Environment.NewLine}{exception}");
+                Console.Error.WriteLine($"FAIL Native exports{Environment.NewLine}{exception}");
                 return 1;
             }
 
@@ -275,6 +290,66 @@ namespace QSharp.Win32.Tests
             }
             Console.Error.WriteLine($"Coverage map is missing or stale at {path}. Regenerate it with --write-coverage.");
             return 1;
+        }
+
+        private static async Task TestIoControl(QuantumSimulator simulator)
+        {
+            IntPtr bytesReturned = Marshal.AllocHGlobal(sizeof(uint));
+            try
+            {
+                await WithTempDirectory(root => VerifyExtendedIoControl.Run(simulator, root, bytesReturned.ToInt64()));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(bytesReturned);
+            }
+        }
+
+        private static Task TestNamedPipe(QuantumSimulator simulator)
+        {
+            using var process = Process.GetCurrentProcess();
+            return VerifyNamedPipe.Run(simulator, @"\\.\pipe\" + UniqueName("pipe"), process.Id, process.SessionId);
+        }
+
+        private static async Task TestCompletionPort(QuantumSimulator simulator)
+        {
+            int entrySize = Marshal.SizeOf<CompletionPortEntry>();
+            IntPtr storage = Marshal.AllocHGlobal(2 * entrySize + 2 * IntPtr.Size + 2 * sizeof(uint));
+            try
+            {
+                IntPtr key = IntPtr.Add(storage, 2 * entrySize);
+                IntPtr overlapped = IntPtr.Add(key, IntPtr.Size);
+                IntPtr bytesTransferred = IntPtr.Add(overlapped, IntPtr.Size);
+                IntPtr entriesRemoved = IntPtr.Add(bytesTransferred, sizeof(uint));
+                long expectedKey = IntPtr.Size == 8 ? unchecked((long)0xFEDCBA9876543210UL) : 0xFEDCBA98;
+
+                await VerifyCompletionPort.Run(simulator, storage.ToInt64(), key.ToInt64(), overlapped.ToInt64(),
+                    bytesTransferred.ToInt64(), entriesRemoved.ToInt64(), expectedKey);
+
+                long actualKey = Marshal.ReadIntPtr(key).ToInt64();
+                if (IntPtr.Size == 4)
+                {
+                    actualKey = unchecked((uint)actualKey);
+                }
+                if (actualKey != expectedKey || Marshal.ReadIntPtr(overlapped) != storage ||
+                    Marshal.ReadInt32(bytesTransferred) != 37 || Marshal.ReadInt32(entriesRemoved) != 2)
+                {
+                    throw new InvalidOperationException("The completion port returned unexpected packet data or counts.");
+                }
+
+                var first = Marshal.PtrToStructure<CompletionPortEntry>(storage);
+                var second = Marshal.PtrToStructure<CompletionPortEntry>(IntPtr.Add(storage, entrySize));
+                if (first.Key.ToUInt64() != 123 || second.Key.ToUInt64() != 456 ||
+                    first.BytesTransferred != 10 || second.BytesTransferred != 20 ||
+                    first.Overlapped != IntPtr.Zero || second.Overlapped != IntPtr.Zero)
+                {
+                    throw new InvalidOperationException("The batched completion port read should preserve the packets and their order.");
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(storage);
+            }
         }
 
         private static Task TestFileEnumeration(QuantumSimulator simulator) =>

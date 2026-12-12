@@ -23,11 +23,12 @@ namespace QSharp.Win32.Tests {
         RequirePipeBytes(bytes, [1, 2, 3]);
     }
 
-    operation VerifyNamedPipe(name : String) : Unit {
+    operation VerifyNamedPipe(name : String, processId : Int, sessionId : Int) : Unit {
         let messagePipe = 6;
         let server = CreateNamedPipe(name, 3, messagePipe, 1, 4096, 4096, 0, 0);
         Require(server != -1, "CreateNamedPipe should create a duplex message pipe.");
         let ready = WaitNamedPipe(name, 2000);
+        let readyAnsi = WaitNamedPipeA(name, 2000);
         let client = CreateFile(name, 0xC0000000, 0, 0, 3, 0, 0);
         if client == -1 {
             let error = GetLastError();
@@ -37,6 +38,10 @@ namespace QSharp.Win32.Tests {
 
         let connected = ConnectNamedPipe(server, 0);
         let connectError = GetLastError();
+        let (clientProcessOk, clientProcess) = GetNamedPipeClientProcessId(server);
+        let (clientSessionOk, clientSession) = GetNamedPipeClientSessionId(server);
+        let (serverProcessOk, serverProcess) = GetNamedPipeServerProcessId(client);
+        let (serverSessionOk, serverSession) = GetNamedPipeServerSessionId(client);
         let (serverInfoOk, serverInfo) = GetNamedPipeInfo(server);
         let (clientInfoOk, clientInfo) = GetNamedPipeInfo(client);
         let (serverStateOk, serverState) = GetNamedPipeHandleState(server, false, 0);
@@ -61,7 +66,11 @@ namespace QSharp.Win32.Tests {
         let clientClosed = CloseHandle(client);
         let serverClosed = CloseHandle(server);
 
-        Require(ready and (connected or connectError == 535), "The named pipe should report an available instance and accept the connected client.");
+        Require(ready and readyAnsi and (connected or connectError == 535), "The named pipe should report an available instance and accept the connected client.");
+        Require(clientProcessOk and serverProcessOk and clientProcess == processId and serverProcess == processId,
+            "Both pipe endpoints should report the current process.");
+        Require(clientSessionOk and serverSessionOk and clientSession == sessionId and serverSession == sessionId,
+            "Both pipe endpoints should report the current session.");
         Require(serverInfoOk and clientInfoOk and (serverInfo::Flags &&& 5) == 5
             and (clientInfo::Flags &&& 5) == 4 and serverInfo::MaximumInstances == 1
             and serverInfo::InBufferSize >= 4096 and serverInfo::OutBufferSize >= 4096,

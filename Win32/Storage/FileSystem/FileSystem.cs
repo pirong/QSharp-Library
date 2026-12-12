@@ -108,8 +108,6 @@ namespace QSharp.Win32
         private static extern IntPtr CreateEvent(IntPtr attributes, bool manualReset, bool initialState, IntPtr name);
         [DllImport("kernel32.dll", EntryPoint = "CloseHandle", ExactSpelling = true, SetLastError = true)]
         private static extern bool CloseHandle(IntPtr handle);
-        [DllImport("kernel32.dll", EntryPoint = "GetOverlappedResult", ExactSpelling = true, SetLastError = true)]
-        private static extern bool GetOverlappedResult(IntPtr handle, IntPtr overlapped, out uint transferred, bool wait);
         internal static bool Run(IntPtr file, uint offsetLow, uint offsetHigh, Func<IntPtr, bool> invoke)
         {
             var evt = CreateEvent(IntPtr.Zero, true, false, IntPtr.Zero);
@@ -129,7 +127,7 @@ namespace QSharp.Win32
                 error = Marshal.GetLastPInvokeError();
                 if (!success && error == 997)
                 {
-                    success = GetOverlappedResult(file, memory, out _, true);
+                    success = GetOverlappedResult.Native.Call(file, memory, out _, true);
                     error = Marshal.GetLastPInvokeError();
                 }
             }
@@ -140,6 +138,24 @@ namespace QSharp.Win32
             }
             Marshal.SetLastPInvokeError(error);
             return success;
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class AddUsersToEncryptedFile
+    {
+        public class Native : AddUsersToEncryptedFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "AddUsersToEncryptedFile", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern uint Call(string path, IntPtr certificates);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (path, certificates) = args;
+                return Call(path, ToPointer(certificates));
+            };
         }
     }
 
@@ -173,6 +189,24 @@ namespace QSharp.Win32
                     ? new QArray<long>(buffer.TakeWhile(value => value != 0).Select(value => (long)value))
                     : new QArray<long>();
                 return (success, success && isLegal, success && isLegal && containsSpaces, bytes);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class CloseEncryptedFileRaw
+    {
+        public class Native : CloseEncryptedFileRaw
+        {
+            [DllImport("advapi32.dll", EntryPoint = "CloseEncryptedFileRaw", ExactSpelling = true)]
+            private static extern void Call(IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, QVoid> __Body__ => context =>
+            {
+                Call(ToPointer(context));
+                return QVoid.Instance;
             };
         }
     }
@@ -245,6 +279,26 @@ namespace QSharp.Win32
                 var (source, destination, progressCallback, context, cancelFlag, flags) = args;
                 return Call(source, destination, ToPointer(progressCallback), ToPointer(context),
                     ToPointer(cancelFlag), ToDword(flags));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class CopyFileTransacted
+    {
+        public class Native : CopyFileTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CopyFileTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string source, string destination, IntPtr progressCallback, IntPtr context, IntPtr cancelFlag,
+                uint copyFlags, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, string, long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (source, destination, progressCallback, context, cancelFlag, copyFlags, transaction) = args;
+                return Call(source, destination, ToPointer(progressCallback), ToPointer(context),
+                    ToPointer(cancelFlag), ToDword(copyFlags), ToPointer(transaction));
             };
         }
     }
@@ -343,6 +397,29 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class CreateFileTransacted
+    {
+        public class Native : CreateFileTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CreateFileTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern IntPtr Call(string path, uint desiredAccess, uint shareMode, IntPtr securityAttributes, uint creationDisposition,
+                uint flags, IntPtr template, IntPtr transaction, IntPtr miniVersion, IntPtr extendedParameter);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long, long, long, long, long, long), long> __Body__ => args =>
+            {
+                var (path, desiredAccess, shareMode, securityAttributes, creationDisposition, flags, template,
+                    transaction, miniVersion, extendedParameter) = args;
+                return Call(path, ToDword(desiredAccess), ToDword(shareMode),
+                    ToPointer(securityAttributes), ToDword(creationDisposition), ToDword(flags),
+                    ToPointer(template), ToPointer(transaction), ToPointer(miniVersion),
+                    ToPointer(extendedParameter)).ToInt64();
+            };
+        }
+    }
+
     public partial class CreateHardLink
     {
         public class Native : CreateHardLink
@@ -351,6 +428,24 @@ namespace QSharp.Win32
             private static extern bool Call(string newName, string existingName, IntPtr securityAttributes);
             public Native(IOperationFactory m) : base(m) { }
             public override Func<(string, string, long), bool> __Body__ => args => Call(args.Item1, args.Item2, ToPointer(args.Item3));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class CreateHardLinkTransacted
+    {
+        public class Native : CreateHardLinkTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CreateHardLinkTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string newName, string existingName, IntPtr securityAttributes, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, string, long, long), bool> __Body__ => args =>
+            {
+                var (newName, existingName, securityAttributes, transaction) = args;
+                return Call(newName, existingName, ToPointer(securityAttributes), ToPointer(transaction));
+            };
         }
     }
 
@@ -363,6 +458,43 @@ namespace QSharp.Win32
             private static extern bool Call(string link, string target, uint flags);
             public Native(IOperationFactory m) : base(m) { }
             public override Func<(string, string, long), bool> __Body__ => args => Call(args.Item1, args.Item2, ToDword(args.Item3));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class CreateSymbolicLinkTransacted
+    {
+        public class Native : CreateSymbolicLinkTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CreateSymbolicLinkTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            [return: MarshalAs(UnmanagedType.U1)]
+            private static extern bool Call(string link, string target, uint flags, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, string, long, long), bool> __Body__ => args =>
+            {
+                var (link, target, flags, transaction) = args;
+                return Call(link, target, ToDword(flags), ToPointer(transaction));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class DecryptFile
+    {
+        public class Native : DecryptFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "DecryptFileW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string path, uint reserved);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), bool> __Body__ => args =>
+            {
+                var (path, reserved) = args;
+                return Call(path, ToDword(reserved));
+            };
         }
     }
 
@@ -400,6 +532,93 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class DeleteFileTransacted
+    {
+        public class Native : DeleteFileTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "DeleteFileTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string path, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), bool> __Body__ => args =>
+            {
+                var (path, transaction) = args;
+                return Call(path, ToPointer(transaction));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class DuplicateEncryptionInfoFile
+    {
+        public class Native : DuplicateEncryptionInfoFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "DuplicateEncryptionInfoFile", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern uint Call(string source, string destination, uint creationDisposition, uint attributes, IntPtr securityAttributes);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, string, long, long, long), long> __Body__ => args =>
+            {
+                var (source, destination, creationDisposition, attributes, securityAttributes) = args;
+                return Call(source, destination, ToDword(creationDisposition), ToDword(attributes),
+                    ToPointer(securityAttributes));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class EncryptFile
+    {
+        public class Native : EncryptFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "EncryptFileW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string path);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<string, bool> __Body__ => path => Call(path);
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class EncryptionDisable
+    {
+        public class Native : EncryptionDisable
+        {
+            [DllImport("advapi32.dll", EntryPoint = "EncryptionDisable", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string directory, bool disable);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, bool), bool> __Body__ => args =>
+            {
+                var (directory, disable) = args;
+                return Call(directory, disable);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class FileEncryptionStatus
+    {
+        public class Native : FileEncryptionStatus
+        {
+            [DllImport("advapi32.dll", EntryPoint = "FileEncryptionStatusW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string path, out uint status);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<string, (bool, long)> __Body__ => path =>
+            {
+                bool success = Call(path, out uint status);
+                return (success, status);
+            };
+        }
+    }
+
     public partial class FindClose
     {
         public class Native : FindClose
@@ -428,6 +647,25 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class FindFirstFileNameTransactedW
+    {
+        public class Native : FindFirstFileNameTransactedW
+        {
+            [DllImport("kernel32.dll", EntryPoint = "FindFirstFileNameTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern IntPtr Call(string path, uint flags, IntPtr nameLength, IntPtr linkName, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long), long> __Body__ => args =>
+            {
+                var (path, flags, nameLength, linkName, transaction) = args;
+                return Call(path, ToDword(flags), ToPointer(nameLength), ToPointer(linkName),
+                    ToPointer(transaction)).ToInt64();
+            };
+        }
+    }
+
     public partial class FindFirstFileNameW
     {
         public class Native : FindFirstFileNameW
@@ -441,6 +679,26 @@ namespace QSharp.Win32
                 var length = ToDword(args.Item2);
                 var handle = Call(args.Item1, 0, ref length, buffer);
                 return (handle.ToInt64(), length, handle.ToInt64() != -1 ? buffer.ToString() : "");
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class FindFirstFileTransacted
+    {
+        public class Native : FindFirstFileTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "FindFirstFileTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern IntPtr Call(string path, int infoLevel, IntPtr findData, int searchOperation, IntPtr searchFilter, uint flags,
+                IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long, long, long), long> __Body__ => args =>
+            {
+                var (path, infoLevel, findData, searchOperation, searchFilter, flags, transaction) = args;
+                return Call(path, ToInt32(infoLevel), ToPointer(findData), ToInt32(searchOperation),
+                    ToPointer(searchFilter), ToDword(flags), ToPointer(transaction)).ToInt64();
             };
         }
     }
@@ -459,6 +717,25 @@ namespace QSharp.Win32
             {
                 long handle = Call(pattern, out var data).ToInt64();
                 return (handle, (handle == -1 ? default : data).ToQSharp());
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class FindFirstStreamTransactedW
+    {
+        public class Native : FindFirstStreamTransactedW
+        {
+            [DllImport("kernel32.dll", EntryPoint = "FindFirstStreamTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern IntPtr Call(string path, int infoLevel, IntPtr streamData, uint flags, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long), long> __Body__ => args =>
+            {
+                var (path, infoLevel, streamData, flags, transaction) = args;
+                return Call(path, ToInt32(infoLevel), ToPointer(streamData), ToDword(flags),
+                    ToPointer(transaction)).ToInt64();
             };
         }
     }
@@ -543,6 +820,24 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class FreeEncryptionCertificateHashList
+    {
+        public class Native : FreeEncryptionCertificateHashList
+        {
+            [DllImport("advapi32.dll", EntryPoint = "FreeEncryptionCertificateHashList", ExactSpelling = true)]
+            private static extern void Call(IntPtr users);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, QVoid> __Body__ => users =>
+            {
+                Call(ToPointer(users));
+                return QVoid.Instance;
+            };
+        }
+    }
+
     public partial class GetBinaryType
     {
         public class Native : GetBinaryType
@@ -569,6 +864,24 @@ namespace QSharp.Win32
             {
                 var low = Call(path, out var high);
                 return (low, high);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetCompressedFileSizeTransacted
+    {
+        public class Native : GetCompressedFileSizeTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetCompressedFileSizeTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern uint Call(string path, IntPtr fileSizeHigh, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long), long> __Body__ => args =>
+            {
+                var (path, fileSizeHigh, transaction) = args;
+                return Call(path, ToPointer(fileSizeHigh), ToPointer(transaction));
             };
         }
     }
@@ -601,6 +914,24 @@ namespace QSharp.Win32
             public Native(IOperationFactory m) : base(m) { }
 
             public override Func<string, long> __Body__ => rootPath => Call(NullName(rootPath));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetExpandedName
+    {
+        public class Native : GetExpandedName
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetExpandedNameW", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string source, IntPtr buffer);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (source, buffer) = args;
+                return Call(source, ToPointer(buffer));
+            };
         }
     }
 
@@ -644,6 +975,44 @@ namespace QSharp.Win32
                 var ok = Call(path, 0, out var data);
                 var size = unchecked((long)(((ulong)data.SizeHigh << 32) | data.SizeLow));
                 return (ok, data.Attributes, data.Creation.Value, data.LastAccess.Value, data.LastWrite.Value, size);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetFileAttributesTransacted
+    {
+        public class Native : GetFileAttributesTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetFileAttributesTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string path, int infoLevel, IntPtr fileInformation, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long), bool> __Body__ => args =>
+            {
+                var (path, infoLevel, fileInformation, transaction) = args;
+                return Call(path, ToInt32(infoLevel), ToPointer(fileInformation), ToPointer(transaction));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetFileBandwidthReservation
+    {
+        public class Native : GetFileBandwidthReservation
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetFileBandwidthReservation", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, IntPtr periodMilliseconds, IntPtr bytesPerPeriod, IntPtr discardable, IntPtr transferSize,
+                IntPtr outstandingRequests);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (file, periodMilliseconds, bytesPerPeriod, discardable, transferSize, outstandingRequests) = args;
+                return Call(ToPointer(file), ToPointer(periodMilliseconds), ToPointer(bytesPerPeriod),
+                    ToPointer(discardable), ToPointer(transferSize), ToPointer(outstandingRequests));
             };
         }
     }
@@ -823,6 +1192,25 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class GetFullPathNameTransacted
+    {
+        public class Native : GetFullPathNameTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetFullPathNameTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern uint Call(string path, uint bufferLength, IntPtr buffer, IntPtr filePart, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long), long> __Body__ => args =>
+            {
+                var (path, bufferLength, buffer, filePart, transaction) = args;
+                return Call(path, ToDword(bufferLength), ToPointer(buffer), ToPointer(filePart),
+                    ToPointer(transaction));
+            };
+        }
+    }
+
     public partial class GetLogicalDrives
     {
         public class Native : GetLogicalDrives
@@ -848,6 +1236,24 @@ namespace QSharp.Win32
                 var buffer = CreateBuffer(args.Item2);
                 var length = Call(args.Item1, buffer, ToDword(args.Item2));
                 return (length, length > 0 && length < args.Item2 ? buffer.ToString() : "");
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetLongPathNameTransacted
+    {
+        public class Native : GetLongPathNameTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetLongPathNameTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern uint Call(string shortPath, IntPtr longPath, uint bufferLength, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long), long> __Body__ => args =>
+            {
+                var (shortPath, longPath, bufferLength, transaction) = args;
+                return Call(shortPath, ToPointer(longPath), ToDword(bufferLength), ToPointer(transaction));
             };
         }
     }
@@ -977,6 +1383,110 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class LZClose
+    {
+        public class Native : LZClose
+        {
+            [DllImport("kernel32.dll", EntryPoint = "LZClose", ExactSpelling = true)]
+            private static extern void Call(int file);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, QVoid> __Body__ => file =>
+            {
+                Call(ToInt32(file));
+                return QVoid.Instance;
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class LZCopy
+    {
+        public class Native : LZCopy
+        {
+            [DllImport("kernel32.dll", EntryPoint = "LZCopy", ExactSpelling = true)]
+            private static extern int Call(int source, int destination);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long), long> __Body__ => args =>
+            {
+                var (source, destination) = args;
+                return Call(ToInt32(source), ToInt32(destination));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class LZInit
+    {
+        public class Native : LZInit
+        {
+            [DllImport("kernel32.dll", EntryPoint = "LZInit", ExactSpelling = true)]
+            private static extern int Call(int file);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, long> __Body__ => file => Call(ToInt32(file));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class LZOpenFile
+    {
+        public class Native : LZOpenFile
+        {
+            [DllImport("kernel32.dll", EntryPoint = "LZOpenFileW", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string path, IntPtr reopenBuffer, ushort style);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long), long> __Body__ => args =>
+            {
+                var (path, reopenBuffer, style) = args;
+                return Call(path, ToPointer(reopenBuffer), checked((ushort)style));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class LZRead
+    {
+        public class Native : LZRead
+        {
+            [DllImport("kernel32.dll", EntryPoint = "LZRead", ExactSpelling = true)]
+            private static extern int Call(int file, IntPtr buffer, int bytesToRead);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long), long> __Body__ => args =>
+            {
+                var (file, buffer, bytesToRead) = args;
+                return Call(ToInt32(file), ToPointer(buffer), ToInt32(bytesToRead));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class LZSeek
+    {
+        public class Native : LZSeek
+        {
+            [DllImport("kernel32.dll", EntryPoint = "LZSeek", ExactSpelling = true)]
+            private static extern int Call(int file, int offset, int origin);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long), long> __Body__ => args =>
+            {
+                var (file, offset, origin) = args;
+                return Call(ToInt32(file), ToInt32(offset), ToInt32(origin));
+            };
+        }
+    }
+
     public partial class MoveFile
     {
         public class Native : MoveFile
@@ -1005,6 +1515,26 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class MoveFileTransacted
+    {
+        public class Native : MoveFileTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "MoveFileTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string source, string destination, IntPtr progressCallback, IntPtr context, uint flags,
+                IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, string, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (source, destination, progressCallback, context, flags, transaction) = args;
+                return Call(source, destination, ToPointer(progressCallback), ToPointer(context),
+                    ToDword(flags), ToPointer(transaction));
+            };
+        }
+    }
+
     public partial class MoveFileWithProgress
     {
         public class Native : MoveFileWithProgress
@@ -1020,6 +1550,98 @@ namespace QSharp.Win32
             {
                 var (source, destination, progressCallback, context, flags) = args;
                 return Call(source, NullName(destination), ToPointer(progressCallback), ToPointer(context), ToDword(flags));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class OpenEncryptedFileRaw
+    {
+        public class Native : OpenEncryptedFileRaw
+        {
+            [DllImport("advapi32.dll", EntryPoint = "OpenEncryptedFileRawW", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern uint Call(string path, uint flags, IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long), long> __Body__ => args =>
+            {
+                var (path, flags, context) = args;
+                return Call(path, ToDword(flags), ToPointer(context));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class OpenFile
+    {
+        public class Native : OpenFile
+        {
+            [DllImport("kernel32.dll", EntryPoint = "OpenFile", ExactSpelling = true, CharSet = CharSet.Ansi, SetLastError = true)]
+            private static extern int Call(string path, IntPtr reopenBuffer, uint style);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long), long> __Body__ => args =>
+            {
+                var (path, reopenBuffer, style) = args;
+                return Call(path, ToPointer(reopenBuffer), ToDword(style));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class OpenFileById
+    {
+        public class Native : OpenFileById
+        {
+            [DllImport("kernel32.dll", EntryPoint = "OpenFileById", ExactSpelling = true, SetLastError = true)]
+            private static extern IntPtr Call(IntPtr volumeHint, IntPtr fileId, uint desiredAccess, uint shareMode, IntPtr securityAttributes,
+                uint flags);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long, long), long> __Body__ => args =>
+            {
+                var (volumeHint, fileId, desiredAccess, shareMode, securityAttributes, flags) = args;
+                return Call(ToPointer(volumeHint), ToPointer(fileId), ToDword(desiredAccess),
+                    ToDword(shareMode), ToPointer(securityAttributes), ToDword(flags)).ToInt64();
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class QueryRecoveryAgentsOnEncryptedFile
+    {
+        public class Native : QueryRecoveryAgentsOnEncryptedFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "QueryRecoveryAgentsOnEncryptedFile", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern uint Call(string path, IntPtr recoveryAgents);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (path, recoveryAgents) = args;
+                return Call(path, ToPointer(recoveryAgents));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class QueryUsersOnEncryptedFile
+    {
+        public class Native : QueryUsersOnEncryptedFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "QueryUsersOnEncryptedFile", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern uint Call(string path, IntPtr users);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (path, users) = args;
+                return Call(path, ToPointer(users));
             };
         }
     }
@@ -1083,6 +1705,24 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class ReadEncryptedFileRaw
+    {
+        public class Native : ReadEncryptedFileRaw
+        {
+            [DllImport("advapi32.dll", EntryPoint = "ReadEncryptedFileRaw", ExactSpelling = true)]
+            private static extern uint Call(IntPtr exportCallback, IntPtr callbackContext, IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long), long> __Body__ => args =>
+            {
+                var (exportCallback, callbackContext, context) = args;
+                return Call(ToPointer(exportCallback), ToPointer(callbackContext), ToPointer(context));
+            };
+        }
+    }
+
     public partial class ReadFile
     {
         public class Native : ReadFile
@@ -1103,6 +1743,44 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class ReadFileEx
+    {
+        public class Native : ReadFileEx
+        {
+            [DllImport("kernel32.dll", EntryPoint = "ReadFileEx", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, IntPtr buffer, uint bytesToRead, IntPtr overlapped, IntPtr completionCallback);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (file, buffer, bytesToRead, overlapped, completionCallback) = args;
+                return Call(ToPointer(file), ToPointer(buffer), ToDword(bytesToRead),
+                    ToPointer(overlapped), ToPointer(completionCallback));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class ReadFileScatter
+    {
+        public class Native : ReadFileScatter
+        {
+            [DllImport("kernel32.dll", EntryPoint = "ReadFileScatter", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, IntPtr segments, uint bytesToRead, IntPtr reserved, IntPtr overlapped);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (file, segments, bytesToRead, reserved, overlapped) = args;
+                return Call(ToPointer(file), ToPointer(segments), ToDword(bytesToRead),
+                    ToPointer(reserved), ToPointer(overlapped));
+            };
+        }
+    }
+
     public partial class RemoveDirectory
     {
         public class Native : RemoveDirectory
@@ -1115,6 +1793,24 @@ namespace QSharp.Win32
             public override Func<string, bool> __Body__ => path =>
             {
                 return Call(path);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class RemoveUsersFromEncryptedFile
+    {
+        public class Native : RemoveUsersFromEncryptedFile
+        {
+            [DllImport("advapi32.dll", EntryPoint = "RemoveUsersFromEncryptedFile", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern uint Call(string path, IntPtr users);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (path, users) = args;
+                return Call(path, ToPointer(users));
             };
         }
     }
@@ -1238,6 +1934,44 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class SetFileAttributesTransacted
+    {
+        public class Native : SetFileAttributesTransacted
+        {
+            [DllImport("kernel32.dll", EntryPoint = "SetFileAttributesTransactedW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string path, uint attributes, IntPtr transaction);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long), bool> __Body__ => args =>
+            {
+                var (path, attributes, transaction) = args;
+                return Call(path, ToDword(attributes), ToPointer(transaction));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class SetFileBandwidthReservation
+    {
+        public class Native : SetFileBandwidthReservation
+        {
+            [DllImport("kernel32.dll", EntryPoint = "SetFileBandwidthReservation", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, uint periodMilliseconds, uint bytesPerPeriod, bool discardable, IntPtr transferSize,
+                IntPtr outstandingRequests);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, bool, long, long), bool> __Body__ => args =>
+            {
+                var (file, periodMilliseconds, bytesPerPeriod, discardable, transferSize, outstandingRequests) = args;
+                return Call(ToPointer(file), ToDword(periodMilliseconds), ToDword(bytesPerPeriod),
+                    discardable, ToPointer(transferSize), ToPointer(outstandingRequests));
+            };
+        }
+    }
+
     public partial class SetFileCompletionNotificationModes
     {
         public class Native : SetFileCompletionNotificationModes
@@ -1265,6 +1999,24 @@ namespace QSharp.Win32
                 var nativeInformation = new NativeFileBasicInformation(information);
                 return Call(ToPointer(handle), NativeFileBasicInformation.InformationClass, in nativeInformation,
                     (uint)Marshal.SizeOf<NativeFileBasicInformation>());
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class SetFileIoOverlappedRange
+    {
+        public class Native : SetFileIoOverlappedRange
+        {
+            [DllImport("kernel32.dll", EntryPoint = "SetFileIoOverlappedRange", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, IntPtr rangeStart, uint length);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long), bool> __Body__ => args =>
+            {
+                var (file, rangeStart, length) = args;
+                return Call(ToPointer(file), ToPointer(rangeStart), ToDword(length));
             };
         }
     }
@@ -1308,6 +2060,24 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class SetFileShortName
+    {
+        public class Native : SetFileShortName
+        {
+            [DllImport("kernel32.dll", EntryPoint = "SetFileShortNameW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(IntPtr file, string shortName);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, string), bool> __Body__ => args =>
+            {
+                var (file, shortName) = args;
+                return Call(ToPointer(file), shortName);
+            };
+        }
+    }
+
     public partial class SetFileTime
     {
         public class Native : SetFileTime
@@ -1324,6 +2094,52 @@ namespace QSharp.Win32
                 return Call(ToPointer(handle), new NativeFileTime(creation), new NativeFileTime(access),
                     new NativeFileTime(write));
             };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class SetFileValidData
+    {
+        public class Native : SetFileValidData
+        {
+            [DllImport("kernel32.dll", EntryPoint = "SetFileValidData", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, long validDataLength);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long), bool> __Body__ => args =>
+            {
+                var (file, validDataLength) = args;
+                return Call(ToPointer(file), validDataLength);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class SetSearchPathMode
+    {
+        public class Native : SetSearchPathMode
+        {
+            [DllImport("kernel32.dll", EntryPoint = "SetSearchPathMode", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(uint flags);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, bool> __Body__ => flags => Call(ToDword(flags));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class SetUserFileEncryptionKey
+    {
+        public class Native : SetUserFileEncryptionKey
+        {
+            [DllImport("advapi32.dll", EntryPoint = "SetUserFileEncryptionKey", ExactSpelling = true)]
+            private static extern uint Call(IntPtr certificate);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, long> __Body__ => certificate => Call(ToPointer(certificate));
         }
     }
 
@@ -1349,6 +2165,42 @@ namespace QSharp.Win32
             {
                 var file = ToPointer(args.Item1);
                 return SynchronousFileLocks.Run(file, ToDword(args.Item2), ToDword(args.Item3), overlap => Call(file, 0, ToDword(args.Item4), ToDword(args.Item5), overlap));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofEnumEntries
+    {
+        public class Native : WofEnumEntries
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofEnumEntries", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, uint provider, IntPtr callback, IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long), long> __Body__ => args =>
+            {
+                var (volume, provider, callback, context) = args;
+                return Call(volume, ToDword(provider), ToPointer(callback), ToPointer(context));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofFileEnumFiles
+    {
+        public class Native : WofFileEnumFiles
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofFileEnumFiles", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, uint algorithm, IntPtr callback, IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long), long> __Body__ => args =>
+            {
+                var (volume, algorithm, callback, context) = args;
+                return Call(volume, ToDword(algorithm), ToPointer(callback), ToPointer(context));
             };
         }
     }
@@ -1383,6 +2235,193 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class WofSetFileDataLocation
+    {
+        public class Native : WofSetFileDataLocation
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofSetFileDataLocation", ExactSpelling = true)]
+            private static extern int Call(IntPtr file, uint provider, IntPtr externalFileInfo, uint length);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long), long> __Body__ => args =>
+            {
+                var (file, provider, externalFileInfo, length) = args;
+                return Call(ToPointer(file), ToDword(provider), ToPointer(externalFileInfo), ToDword(length));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofShouldCompressBinaries
+    {
+        public class Native : WofShouldCompressBinaries
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofShouldCompressBinaries", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string volume, IntPtr algorithm);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), bool> __Body__ => args =>
+            {
+                var (volume, algorithm) = args;
+                return Call(volume, ToPointer(algorithm));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofWimAddEntry
+    {
+        public class Native : WofWimAddEntry
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofWimAddEntry", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, string wimPath, uint wimType, uint wimIndex, IntPtr dataSourceId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, string, long, long, long), long> __Body__ => args =>
+            {
+                var (volume, wimPath, wimType, wimIndex, dataSourceId) = args;
+                return Call(volume, wimPath, ToDword(wimType), ToDword(wimIndex), ToPointer(dataSourceId));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofWimEnumFiles
+    {
+        public class Native : WofWimEnumFiles
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofWimEnumFiles", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, long dataSourceId, IntPtr callback, IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long), long> __Body__ => args =>
+            {
+                var (volume, dataSourceId, callback, context) = args;
+                return Call(volume, dataSourceId, ToPointer(callback), ToPointer(context));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofWimRemoveEntry
+    {
+        public class Native : WofWimRemoveEntry
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofWimRemoveEntry", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, long dataSourceId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (volume, dataSourceId) = args;
+                return Call(volume, dataSourceId);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofWimSuspendEntry
+    {
+        public class Native : WofWimSuspendEntry
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofWimSuspendEntry", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, long dataSourceId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), long> __Body__ => args =>
+            {
+                var (volume, dataSourceId) = args;
+                return Call(volume, dataSourceId);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WofWimUpdateEntry
+    {
+        public class Native : WofWimUpdateEntry
+        {
+            [DllImport("wofutil.dll", EntryPoint = "WofWimUpdateEntry", ExactSpelling = true, CharSet = CharSet.Unicode)]
+            private static extern int Call(string volume, long dataSourceId, string newWimPath);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, string), long> __Body__ => args =>
+            {
+                var (volume, dataSourceId, newWimPath) = args;
+                return Call(volume, dataSourceId, newWimPath);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class Wow64DisableWow64FsRedirection
+    {
+        public class Native : Wow64DisableWow64FsRedirection
+        {
+            [DllImport("kernel32.dll", EntryPoint = "Wow64DisableWow64FsRedirection", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr oldValue);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, bool> __Body__ => oldValue => Call(ToPointer(oldValue));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class Wow64EnableWow64FsRedirection
+    {
+        public class Native : Wow64EnableWow64FsRedirection
+        {
+            [DllImport("kernel32.dll", EntryPoint = "Wow64EnableWow64FsRedirection", ExactSpelling = true, SetLastError = true)]
+            [return: MarshalAs(UnmanagedType.U1)]
+            private static extern bool Call([MarshalAs(UnmanagedType.U1)] bool enable);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<bool, bool> __Body__ => enable => Call(enable);
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class Wow64RevertWow64FsRedirection
+    {
+        public class Native : Wow64RevertWow64FsRedirection
+        {
+            [DllImport("kernel32.dll", EntryPoint = "Wow64RevertWow64FsRedirection", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr oldValue);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, bool> __Body__ => oldValue => Call(ToPointer(oldValue));
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WriteEncryptedFileRaw
+    {
+        public class Native : WriteEncryptedFileRaw
+        {
+            [DllImport("advapi32.dll", EntryPoint = "WriteEncryptedFileRaw", ExactSpelling = true)]
+            private static extern uint Call(IntPtr importCallback, IntPtr callbackContext, IntPtr context);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long), long> __Body__ => args =>
+            {
+                var (importCallback, callbackContext, context) = args;
+                return Call(ToPointer(importCallback), ToPointer(callbackContext), ToPointer(context));
+            };
+        }
+    }
+
     public partial class WriteFile
     {
         public class Native : WriteFile
@@ -1399,6 +2438,44 @@ namespace QSharp.Win32
                 uint written;
                 bool ok = Call(ToPointer(handle), data, (uint)data.Length, out written, IntPtr.Zero);
                 return (ok, (long)written);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WriteFileEx
+    {
+        public class Native : WriteFileEx
+        {
+            [DllImport("kernel32.dll", EntryPoint = "WriteFileEx", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, IntPtr buffer, uint bytesToWrite, IntPtr overlapped, IntPtr completionCallback);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (file, buffer, bytesToWrite, overlapped, completionCallback) = args;
+                return Call(ToPointer(file), ToPointer(buffer), ToDword(bytesToWrite),
+                    ToPointer(overlapped), ToPointer(completionCallback));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WriteFileGather
+    {
+        public class Native : WriteFileGather
+        {
+            [DllImport("kernel32.dll", EntryPoint = "WriteFileGather", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr file, IntPtr segments, uint bytesToWrite, IntPtr reserved, IntPtr overlapped);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (file, segments, bytesToWrite, reserved, overlapped) = args;
+                return Call(ToPointer(file), ToPointer(segments), ToDword(bytesToWrite),
+                    ToPointer(reserved), ToPointer(overlapped));
             };
         }
     }

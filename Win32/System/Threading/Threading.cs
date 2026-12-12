@@ -6,11 +6,6 @@ using static QSharp.Win32.NativeHelpers;
 
 namespace QSharp.Win32
 {
-    [AttributeUsage(AttributeTargets.Class)]
-    internal sealed class VerifyNativeExportAttribute : Attribute
-    {
-    }
-
     public partial class AcquireSRWLockExclusive
     {
         public class Native : AcquireSRWLockExclusive

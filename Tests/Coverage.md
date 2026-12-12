@@ -7,8 +7,10 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | --- | --- | --- |
 | `AcquireSRWLockExclusive` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) · [`VerifySynchronizationLocks`](System/Threading/ThreadingTests.qs) |  |
 | `AcquireSRWLockShared` | [`VerifySynchronizationLocks`](System/Threading/ThreadingTests.qs) |  |
+| `AddDllDirectory` |  | `kernel32.dll!AddDllDirectory` |
 | `AddIntegrityLabelToBoundaryDescriptor` |  | `kernel32.dll!AddIntegrityLabelToBoundaryDescriptor` |
 | `AddSIDToBoundaryDescriptor` |  | `kernel32.dll!AddSIDToBoundaryDescriptor` |
+| `AddUsersToEncryptedFile` |  | `advapi32.dll!AddUsersToEncryptedFile` |
 | `AreFileApisANSI` | [`VerifyFileEncoding`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `AttachThreadInput` |  | `user32.dll!AttachThreadInput` |
 | `AvQuerySystemResponsiveness` |  | `avrt.dll!AvQuerySystemResponsiveness` |
@@ -25,6 +27,11 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `AvSetMmThreadCharacteristicsA` |  | `avrt.dll!AvSetMmThreadCharacteristicsA` |
 | `AvSetMmThreadCharacteristicsW` |  | `avrt.dll!AvSetMmThreadCharacteristicsW` |
 | `AvSetMmThreadPriority` |  | `avrt.dll!AvSetMmThreadPriority` |
+| `BeginUpdateResource` |  | `kernel32.dll!BeginUpdateResourceW` |
+| `BeginUpdateResourceA` |  | `kernel32.dll!BeginUpdateResourceA` |
+| `BindIoCompletionCallback` |  | `kernel32.dll!BindIoCompletionCallback` |
+| `CallNamedPipe` |  | `kernel32.dll!CallNamedPipeW` |
+| `CallNamedPipeA` |  | `kernel32.dll!CallNamedPipeA` |
 | `CallbackMayRunLong` |  | `kernel32.dll!CallbackMayRunLong` |
 | `CancelIo` | [`VerifyExtendedIoControl`](System/IO/IOTests.qs) |  |
 | `CancelIoEx` | [`VerifyExtendedIoControl`](System/IO/IOTests.qs) |  |
@@ -34,7 +41,8 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `CancelWaitableTimer` | [`VerifyWaitableTimer`](System/Threading/ThreadingTests.qs) |  |
 | `ChangeTimerQueueTimer` |  | `kernel32.dll!ChangeTimerQueueTimer` |
 | `CheckNameLegalDOS8Dot3` | [`VerifyFileEncoding`](Storage/FileSystem/FileSystemTests.qs) |  |
-| `CloseHandle` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyProcessAndThreadHandles`](System/Threading/ThreadingTests.qs) · [`VerifyChildProcess`](System/Threading/ThreadingTests.qs) · [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) · [`VerifyEvent`](System/Threading/ThreadingTests.qs) · [`VerifyMutex`](System/Threading/ThreadingTests.qs) · [`VerifySemaphoreAndMultipleWait`](System/Threading/ThreadingTests.qs) · [`VerifyWaitableTimer`](System/Threading/ThreadingTests.qs) · [`VerifyNamedEvents`](System/Threading/ThreadingTests.qs) · [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) · [`VerifyExtendedWaitableTimer`](System/Threading/ThreadingTests.qs) · [`VerifyHandles`](Foundation/FoundationTests.qs) · [`VerifyAnonymousPipe`](System/Pipes/PipesTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) · [`VerifyPipeTransaction`](System/Pipes/PipesTests.qs) · [`ArmCallbackWait`, `CloseCallbackWait`](System/Threading/ThreadingTests.qs) |  |
+| `CloseEncryptedFileRaw` |  | `advapi32.dll!CloseEncryptedFileRaw` |
+| `CloseHandle` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyCompletionPort`](System/IO/IOTests.qs) · [`VerifyFileEncryptionStatus`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyProcessAndThreadHandles`](System/Threading/ThreadingTests.qs) · [`VerifyChildProcess`](System/Threading/ThreadingTests.qs) · [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) · [`VerifyEvent`](System/Threading/ThreadingTests.qs) · [`VerifyMutex`](System/Threading/ThreadingTests.qs) · [`VerifySemaphoreAndMultipleWait`](System/Threading/ThreadingTests.qs) · [`VerifyWaitableTimer`](System/Threading/ThreadingTests.qs) · [`VerifyNamedEvents`](System/Threading/ThreadingTests.qs) · [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) · [`VerifyExtendedWaitableTimer`](System/Threading/ThreadingTests.qs) · [`VerifyHandles`](Foundation/FoundationTests.qs) · [`VerifyAnonymousPipe`](System/Pipes/PipesTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) · [`VerifyPipeTransaction`](System/Pipes/PipesTests.qs) · [`ArmCallbackWait`, `CloseCallbackWait`](System/Threading/ThreadingTests.qs) |  |
 | `ClosePrivateNamespace` |  | `kernel32.dll!ClosePrivateNamespace` |
 | `CloseThreadpool` |  | `kernel32.dll!CloseThreadpool` |
 | `CloseThreadpoolCleanupGroup` |  | `kernel32.dll!CloseThreadpoolCleanupGroup` |
@@ -51,6 +59,7 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `CopyFile` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `CopyFile2` | [`VerifyFileCopyAndReplace`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `CopyFileEx` | [`VerifyFileCopyAndReplace`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `CopyFileTransacted` |  | `kernel32.dll!CopyFileTransactedW` |
 | `CreateBoundaryDescriptorA` |  | `kernel32.dll!CreateBoundaryDescriptorA` |
 | `CreateBoundaryDescriptorW` |  | `kernel32.dll!CreateBoundaryDescriptorW` |
 | `CreateDirectory` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) |  |
@@ -61,15 +70,19 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `CreateEventExA` | [`VerifyNamedEvents`](System/Threading/ThreadingTests.qs) |  |
 | `CreateFiber` |  | `kernel32.dll!CreateFiber` |
 | `CreateFiberEx` |  | `kernel32.dll!CreateFiberEx` |
-| `CreateFile` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) · [`VerifyPipeTransaction`](System/Pipes/PipesTests.qs) |  |
+| `CreateFile` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyFileEncryptionStatus`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) · [`VerifyPipeTransaction`](System/Pipes/PipesTests.qs) |  |
 | `CreateFile2` | [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `CreateFile3` | [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `CreateFileTransacted` |  | `kernel32.dll!CreateFileTransactedW` |
 | `CreateHardLink` | [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `CreateHardLinkTransacted` |  | `kernel32.dll!CreateHardLinkTransactedW` |
+| `CreateIoCompletionPort` | [`VerifyCompletionPort`](System/IO/IOTests.qs) | `kernel32.dll!CreateIoCompletionPort` |
 | `CreateMutex` | [`VerifyMutex`](System/Threading/ThreadingTests.qs) |  |
 | `CreateMutexA` | [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `CreateMutexEx` | [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `CreateMutexExA` | [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `CreateNamedPipe` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `CreateNamedPipeA` |  | `kernel32.dll!CreateNamedPipeA` |
 | `CreatePipe` | [`VerifyAnonymousPipe`](System/Pipes/PipesTests.qs) |  |
 | `CreatePrivateNamespaceA` |  | `kernel32.dll!CreatePrivateNamespaceA` |
 | `CreatePrivateNamespaceW` |  | `kernel32.dll!CreatePrivateNamespaceW` |
@@ -86,6 +99,7 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `CreateSemaphoreEx` | [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `CreateSemaphoreExA` |  | `kernel32.dll!CreateSemaphoreExA` |
 | `CreateSymbolicLink` | [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `CreateSymbolicLinkTransacted` |  | `kernel32.dll!CreateSymbolicLinkTransactedW` |
 | `CreateThread` | [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) |  |
 | `CreateThreadpool` |  | `kernel32.dll!CreateThreadpool` |
 | `CreateThreadpoolCleanupGroup` |  | `kernel32.dll!CreateThreadpoolCleanupGroup` |
@@ -101,11 +115,13 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `CreateWaitableTimerA` |  | `kernel32.dll!CreateWaitableTimerA` |
 | `CreateWaitableTimerEx` | [`VerifyExtendedWaitableTimer`](System/Threading/ThreadingTests.qs) |  |
 | `CreateWaitableTimerExA` |  | `kernel32.dll!CreateWaitableTimerExA` |
+| `DecryptFile` |  | `advapi32.dll!DecryptFileW` |
 | `DeleteBoundaryDescriptor` |  | `kernel32.dll!DeleteBoundaryDescriptor` |
 | `DeleteCriticalSection` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) · [`VerifySynchronizationLocks`](System/Threading/ThreadingTests.qs) |  |
 | `DeleteFiber` |  | `kernel32.dll!DeleteFiber` |
-| `DeleteFile` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `DeleteFile` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyFileEncryptionStatus`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `DeleteFile2` | [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `DeleteFileTransacted` |  | `kernel32.dll!DeleteFileTransactedW` |
 | `DeleteProcThreadAttributeList` |  | `kernel32.dll!DeleteProcThreadAttributeList` |
 | `DeleteSynchronizationBarrier` |  | `kernel32.dll!DeleteSynchronizationBarrier` |
 | `DeleteTimerQueue` |  | `kernel32.dll!DeleteTimerQueue` |
@@ -114,24 +130,51 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `DeleteUmsCompletionList` |  | `kernel32.dll!DeleteUmsCompletionList` |
 | `DeleteUmsThreadContext` |  | `kernel32.dll!DeleteUmsThreadContext` |
 | `DequeueUmsCompletionListItems` |  | `kernel32.dll!DequeueUmsCompletionListItems` |
+| `DeviceIoControl` | [`VerifyExtendedIoControl`](System/IO/IOTests.qs) | `kernel32.dll!DeviceIoControl` |
+| `DisableThreadLibraryCalls` |  | `kernel32.dll!DisableThreadLibraryCalls` |
 | `DisassociateCurrentThreadFromCallback` |  | `kernel32.dll!DisassociateCurrentThreadFromCallback` |
 | `DisconnectNamedPipe` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `DuplicateEncryptionInfoFile` |  | `advapi32.dll!DuplicateEncryptionInfoFile` |
 | `DuplicateHandle` | [`VerifyHandles`](Foundation/FoundationTests.qs) |  |
+| `EncryptFile` |  | `advapi32.dll!EncryptFileW` |
+| `EncryptionDisable` |  | `advapi32.dll!EncryptionDisable` |
+| `EndUpdateResource` |  | `kernel32.dll!EndUpdateResourceW` |
+| `EndUpdateResourceA` |  | `kernel32.dll!EndUpdateResourceA` |
 | `EnterCriticalSection` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) · [`VerifySynchronizationLocks`](System/Threading/ThreadingTests.qs) |  |
 | `EnterSynchronizationBarrier` |  | `kernel32.dll!EnterSynchronizationBarrier` |
 | `EnterUmsSchedulingMode` |  | `kernel32.dll!EnterUmsSchedulingMode` |
+| `EnumResourceLanguages` |  | `kernel32.dll!EnumResourceLanguagesW` |
+| `EnumResourceLanguagesA` |  | `kernel32.dll!EnumResourceLanguagesA` |
+| `EnumResourceLanguagesEx` |  | `kernel32.dll!EnumResourceLanguagesExW` |
+| `EnumResourceLanguagesExA` |  | `kernel32.dll!EnumResourceLanguagesExA` |
+| `EnumResourceNames` |  | `kernel32.dll!EnumResourceNamesW` |
+| `EnumResourceNamesA` |  | `kernel32.dll!EnumResourceNamesA` |
+| `EnumResourceNamesEx` |  | `kernel32.dll!EnumResourceNamesExW` |
+| `EnumResourceNamesExA` |  | `kernel32.dll!EnumResourceNamesExA` |
+| `EnumResourceTypes` |  | `kernel32.dll!EnumResourceTypesW` |
+| `EnumResourceTypesA` |  | `kernel32.dll!EnumResourceTypesA` |
+| `EnumResourceTypesEx` |  | `kernel32.dll!EnumResourceTypesExW` |
+| `EnumResourceTypesExA` |  | `kernel32.dll!EnumResourceTypesExA` |
 | `ExecuteUmsThread` |  | `kernel32.dll!ExecuteUmsThread` |
 | `ExitProcess` |  | `kernel32.dll!ExitProcess` |
 | `ExitThread` |  | `kernel32.dll!ExitThread` |
 | `ExpandEnvironmentStrings` | [`VerifyEnvironment`](System/Environment/EnvironmentTests.qs) |  |
+| `FileEncryptionStatus` | [`VerifyFileEncryptionStatus`](Storage/FileSystem/FileSystemTests.qs) | `advapi32.dll!FileEncryptionStatusW` |
 | `FindClose` | [`VerifyFileEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `FindFirstFileEx` | [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `FindFirstFileNameTransactedW` |  | `kernel32.dll!FindFirstFileNameTransactedW` |
 | `FindFirstFileNameW` | [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `FindFirstFileTransacted` |  | `kernel32.dll!FindFirstFileTransactedW` |
 | `FindFirstFileW` | [`VerifyFileEnumeration`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `FindFirstStreamTransactedW` |  | `kernel32.dll!FindFirstStreamTransactedW` |
 | `FindFirstStreamW` | [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `FindNextFileNameW` | [`VerifyExtendedHardLinkEnumeration`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `FindNextFileW` | [`VerifyFileEnumeration`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `FindNextStreamW` | [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `FindResource` |  | `kernel32.dll!FindResourceW` |
+| `FindResourceA` |  | `kernel32.dll!FindResourceA` |
+| `FindResourceEx` |  | `kernel32.dll!FindResourceExW` |
+| `FindResourceExA` |  | `kernel32.dll!FindResourceExA` |
 | `FlsAlloc` | [`VerifyThreadAndFiberLocalStorage`](System/Threading/ThreadingTests.qs) | `kernel32.dll!FlsAlloc` |
 | `FlsFree` | [`VerifyThreadAndFiberLocalStorage`](System/Threading/ThreadingTests.qs) | `kernel32.dll!FlsFree` |
 | `FlsGetValue` | [`VerifyThreadAndFiberLocalStorage`](System/Threading/ThreadingTests.qs) | `kernel32.dll!FlsGetValue` |
@@ -139,13 +182,17 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `FlushFileBuffers` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `FlushProcessWriteBuffers` |  | `kernel32.dll!FlushProcessWriteBuffers` |
 | `FormatMessage` | [`VerifyFormatMessage`](System/Diagnostics/Debug/DebugTests.qs) |  |
-| `FreeLibrary` | [`ReleaseFoundationResources`](Foundation/FoundationTests.qs) |  |
+| `FreeEncryptionCertificateHashList` |  | `advapi32.dll!FreeEncryptionCertificateHashList` |
+| `FreeLibrary` | [`VerifyLibraryLoading`](System/LibraryLoader/LibraryLoaderTests.qs) · [`ReleaseFoundationResources`](Foundation/FoundationTests.qs) |  |
+| `FreeLibraryAndExitThread` |  | `kernel32.dll!FreeLibraryAndExitThread` |
 | `FreeLibraryWhenCallbackReturns` |  | `kernel32.dll!FreeLibraryWhenCallbackReturns` |
+| `FreeResource` |  | `kernel32.dll!FreeResource` |
 | `GetActiveProcessorCount` | [`VerifyProcessInformation`](System/Threading/ThreadingTests.qs) | `kernel32.dll!GetActiveProcessorCount` |
 | `GetActiveProcessorGroupCount` |  | `kernel32.dll!GetActiveProcessorGroupCount` |
 | `GetBinaryType` | [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetCommandLine` | [`VerifyProcess`](System/Threading/ThreadingTests.qs) |  |
 | `GetCompressedFileSize` | [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `GetCompressedFileSizeTransacted` |  | `kernel32.dll!GetCompressedFileSizeTransactedW` |
 | `GetComputerName` | [`VerifyProcess`](System/Threading/ThreadingTests.qs) |  |
 | `GetCurrentDirectory` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetCurrentProcess` | [`VerifyProcessAndThreadTimes`](System/Threading/ThreadingTests.qs) · [`VerifyProcessInformation`](System/Threading/ThreadingTests.qs) · [`VerifyHandles`](Foundation/FoundationTests.qs) |  |
@@ -157,12 +204,17 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `GetCurrentThreadStackLimits` |  | `kernel32.dll!GetCurrentThreadStackLimits` |
 | `GetCurrentUmsThread` |  | `kernel32.dll!GetCurrentUmsThread` |
 | `GetDiskFreeSpaceEx` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `GetDllDirectory` |  | `kernel32.dll!GetDllDirectoryW` |
+| `GetDllDirectoryA` |  | `kernel32.dll!GetDllDirectoryA` |
 | `GetDriveType` | [`VerifyVolumes`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetEnvironmentVariable` | [`VerifyEnvironment`](System/Environment/EnvironmentTests.qs) |  |
 | `GetExitCodeProcess` | [`VerifyChildProcess`](System/Threading/ThreadingTests.qs) |  |
 | `GetExitCodeThread` | [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) |  |
+| `GetExpandedName` |  | `kernel32.dll!GetExpandedNameW` |
 | `GetFileAttributes` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetFileAttributesEx` | [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `GetFileAttributesTransacted` |  | `kernel32.dll!GetFileAttributesTransactedW` |
+| `GetFileBandwidthReservation` |  | `kernel32.dll!GetFileBandwidthReservation` |
 | `GetFileInformationByHandle` | [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetFileInformationByHandleEx` | [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetFileSize` | [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) |  |
@@ -172,18 +224,31 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `GetFileType` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetFinalPathNameByHandle` | [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetFullPathName` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `GetFullPathNameTransacted` |  | `kernel32.dll!GetFullPathNameTransactedW` |
 | `GetGuiResources` |  | `user32.dll!GetGuiResources` |
 | `GetHandleInformation` | [`VerifyHandles`](Foundation/FoundationTests.qs) |  |
-| `GetLastError` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyEnvironment`](System/Environment/EnvironmentTests.qs) · [`VerifyProcessAndThreadTimes`](System/Threading/ThreadingTests.qs) · [`VerifyProcessAndThreadHandles`](System/Threading/ThreadingTests.qs) · [`VerifyProcessInformation`](System/Threading/ThreadingTests.qs) · [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) · [`VerifyChildProcess`](System/Threading/ThreadingTests.qs) · [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) · [`VerifyFormatMessage`](System/Diagnostics/Debug/DebugTests.qs) · [`VerifyWaitableTimer`](System/Threading/ThreadingTests.qs) · [`VerifyFoundationErrors`](Foundation/FoundationTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `GetLastError` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileEnumeration`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedSymbolicLinks`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedIoControl`](System/IO/IOTests.qs) · [`VerifyFileEncryptionStatus`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyEnvironment`](System/Environment/EnvironmentTests.qs) · [`VerifyProcessAndThreadTimes`](System/Threading/ThreadingTests.qs) · [`VerifyProcessAndThreadHandles`](System/Threading/ThreadingTests.qs) · [`VerifyProcessInformation`](System/Threading/ThreadingTests.qs) · [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) · [`VerifyChildProcess`](System/Threading/ThreadingTests.qs) · [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) · [`VerifyFormatMessage`](System/Diagnostics/Debug/DebugTests.qs) · [`VerifyWaitableTimer`](System/Threading/ThreadingTests.qs) · [`VerifyFoundationErrors`](Foundation/FoundationTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
 | `GetLogicalDrives` | [`VerifyVolumes`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetLongPathName` | [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `GetLongPathNameTransacted` |  | `kernel32.dll!GetLongPathNameTransactedW` |
 | `GetMachineTypeAttributes` |  | `kernel32.dll!GetMachineTypeAttributes` |
 | `GetMaximumProcessorCount` |  | `kernel32.dll!GetMaximumProcessorCount` |
 | `GetMaximumProcessorGroupCount` |  | `kernel32.dll!GetMaximumProcessorGroupCount` |
-| `GetModuleFileName` | [`VerifyProcess`](System/Threading/ThreadingTests.qs) |  |
+| `GetModuleFileName` | [`VerifyLibraryLoading`](System/LibraryLoader/LibraryLoaderTests.qs) · [`VerifyProcess`](System/Threading/ThreadingTests.qs) |  |
+| `GetModuleFileNameA` |  | `kernel32.dll!GetModuleFileNameA` |
+| `GetModuleHandle` | [`VerifyLibraryLoading`](System/LibraryLoader/LibraryLoaderTests.qs) | `kernel32.dll!GetModuleHandleW` |
+| `GetModuleHandleA` | [`VerifyLibraryLoading`](System/LibraryLoader/LibraryLoaderTests.qs) | `kernel32.dll!GetModuleHandleA` |
+| `GetModuleHandleEx` |  | `kernel32.dll!GetModuleHandleExW` |
+| `GetModuleHandleExA` |  | `kernel32.dll!GetModuleHandleExA` |
 | `GetNamedPipeClientComputerName` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `GetNamedPipeClientComputerNameA` |  | `kernel32.dll!GetNamedPipeClientComputerNameA` |
+| `GetNamedPipeClientProcessId` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) | `kernel32.dll!GetNamedPipeClientProcessId` |
+| `GetNamedPipeClientSessionId` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) | `kernel32.dll!GetNamedPipeClientSessionId` |
 | `GetNamedPipeHandleState` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `GetNamedPipeHandleStateA` |  | `kernel32.dll!GetNamedPipeHandleStateA` |
 | `GetNamedPipeInfo` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `GetNamedPipeServerProcessId` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) | `kernel32.dll!GetNamedPipeServerProcessId` |
+| `GetNamedPipeServerSessionId` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) | `kernel32.dll!GetNamedPipeServerSessionId` |
 | `GetNextUmsListItem` |  | `kernel32.dll!GetNextUmsListItem` |
 | `GetNumaAvailableMemoryNode` |  | `kernel32.dll!GetNumaAvailableMemoryNode` |
 | `GetNumaAvailableMemoryNodeEx` |  | `kernel32.dll!GetNumaAvailableMemoryNodeEx` |
@@ -196,7 +261,10 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `GetNumaProcessorNodeEx` |  | `kernel32.dll!GetNumaProcessorNodeEx` |
 | `GetNumaProximityNode` |  | `kernel32.dll!GetNumaProximityNode` |
 | `GetNumaProximityNodeEx` |  | `kernel32.dll!GetNumaProximityNodeEx` |
+| `GetOverlappedResult` |  | `kernel32.dll!GetOverlappedResult` |
+| `GetOverlappedResultEx` |  | `kernel32.dll!GetOverlappedResultEx` |
 | `GetPriorityClass` | [`VerifyProcessInformation`](System/Threading/ThreadingTests.qs) | `kernel32.dll!GetPriorityClass` |
+| `GetProcAddress` |  | `kernel32.dll!GetProcAddress` |
 | `GetProcessAffinityMask` |  | `kernel32.dll!GetProcessAffinityMask` |
 | `GetProcessDEPPolicy` |  | `kernel32.dll!GetProcessDEPPolicy` |
 | `GetProcessDefaultCpuSetMasks` |  | `kernel32.dll!GetProcessDefaultCpuSetMasks` |
@@ -214,6 +282,8 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `GetProcessTimes` | [`VerifyProcessAndThreadTimes`](System/Threading/ThreadingTests.qs) · [`VerifyProcessAndThreadHandles`](System/Threading/ThreadingTests.qs) |  |
 | `GetProcessVersion` |  | `kernel32.dll!GetProcessVersion` |
 | `GetProcessWorkingSetSize` |  | `kernel32.dll!GetProcessWorkingSetSize` |
+| `GetQueuedCompletionStatus` | [`VerifyCompletionPort`](System/IO/IOTests.qs) | `kernel32.dll!GetQueuedCompletionStatus` |
+| `GetQueuedCompletionStatusEx` | [`VerifyCompletionPort`](System/IO/IOTests.qs) | `kernel32.dll!GetQueuedCompletionStatusEx` |
 | `GetShortPathName` | [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `GetStartupInfoA` |  | `kernel32.dll!GetStartupInfoA` |
 | `GetStartupInfoW` |  | `kernel32.dll!GetStartupInfoW` |
@@ -262,16 +332,34 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `IsThreadpoolTimerSet` |  | `kernel32.dll!IsThreadpoolTimerSet` |
 | `IsWow64Process` |  | `kernel32.dll!IsWow64Process` |
 | `IsWow64Process2` |  | `kernel32.dll!IsWow64Process2` |
+| `LZClose` |  | `kernel32.dll!LZClose` |
+| `LZCopy` |  | `kernel32.dll!LZCopy` |
+| `LZInit` |  | `kernel32.dll!LZInit` |
+| `LZOpenFile` |  | `kernel32.dll!LZOpenFileW` |
+| `LZRead` |  | `kernel32.dll!LZRead` |
+| `LZSeek` |  | `kernel32.dll!LZSeek` |
 | `LeaveCriticalSection` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) · [`VerifySynchronizationLocks`](System/Threading/ThreadingTests.qs) |  |
 | `LeaveCriticalSectionWhenCallbackReturns` |  | `kernel32.dll!LeaveCriticalSectionWhenCallbackReturns` |
+| `LoadLibrary` |  | `kernel32.dll!LoadLibraryW` |
+| `LoadLibraryA` |  | `kernel32.dll!LoadLibraryA` |
+| `LoadLibraryEx` | [`VerifyLibraryLoading`](System/LibraryLoader/LibraryLoaderTests.qs) | `kernel32.dll!LoadLibraryExW` |
+| `LoadLibraryExA` | [`VerifyLibraryLoading`](System/LibraryLoader/LibraryLoaderTests.qs) | `kernel32.dll!LoadLibraryExA` |
+| `LoadModule` |  | `kernel32.dll!LoadModule` |
+| `LoadPackagedLibrary` |  | `kernel32.dll!LoadPackagedLibrary` |
+| `LoadResource` |  | `kernel32.dll!LoadResource` |
 | `LocalFree` | [`ReleaseFoundationResources`](Foundation/FoundationTests.qs) |  |
 | `LockFile` | [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `LockFileEx` | [`VerifyExtendedFileSearchAndLocks`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `LockResource` |  | `kernel32.dll!LockResource` |
 | `MoveFile` | [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `MoveFileEx` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `MoveFileTransacted` |  | `kernel32.dll!MoveFileTransactedW` |
 | `MoveFileWithProgress` | [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `OpenEncryptedFileRaw` |  | `advapi32.dll!OpenEncryptedFileRawW` |
 | `OpenEvent` | [`VerifyNamedEvents`](System/Threading/ThreadingTests.qs) |  |
 | `OpenEventA` | [`VerifyNamedEvents`](System/Threading/ThreadingTests.qs) |  |
+| `OpenFile` |  | `kernel32.dll!OpenFile` |
+| `OpenFileById` |  | `kernel32.dll!OpenFileById` |
 | `OpenMutex` | [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `OpenPrivateNamespaceA` |  | `kernel32.dll!OpenPrivateNamespaceA` |
 | `OpenPrivateNamespaceW` |  | `kernel32.dll!OpenPrivateNamespaceW` |
@@ -284,22 +372,29 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `OpenWaitableTimerA` |  | `kernel32.dll!OpenWaitableTimerA` |
 | `OutputDebugString` | [`VerifyProcess`](System/Threading/ThreadingTests.qs) |  |
 | `PeekNamedPipe` | [`VerifyAnonymousPipe`](System/Pipes/PipesTests.qs) |  |
+| `PostQueuedCompletionStatus` | [`VerifyCompletionPort`](System/IO/IOTests.qs) | `kernel32.dll!PostQueuedCompletionStatus` |
 | `PulseEvent` |  | `kernel32.dll!PulseEvent` |
 | `QueryDepthSList` |  | `kernel32.dll!QueryDepthSList` |
 | `QueryFullProcessImageName` | [`VerifyProcessInformation`](System/Threading/ThreadingTests.qs) |  |
 | `QueryFullProcessImageNameA` |  | `kernel32.dll!QueryFullProcessImageNameA` |
+| `QueryOptionalDelayLoadedAPI` |  | `api-ms-win-core-libraryloader-l2-1-0.dll!QueryOptionalDelayLoadedAPI` |
 | `QueryPerformanceCounter` | [`VerifyClock`](System/Performance/PerformanceTests.qs) |  |
 | `QueryPerformanceFrequency` | [`VerifyClock`](System/Performance/PerformanceTests.qs) |  |
 | `QueryProcessAffinityUpdateMode` |  | `kernel32.dll!QueryProcessAffinityUpdateMode` |
 | `QueryProtectedPolicy` |  | `kernel32.dll!QueryProtectedPolicy` |
+| `QueryRecoveryAgentsOnEncryptedFile` |  | `advapi32.dll!QueryRecoveryAgentsOnEncryptedFile` |
 | `QueryThreadpoolStackInformation` |  | `kernel32.dll!QueryThreadpoolStackInformation` |
 | `QueryUmsThreadInformation` |  | `kernel32.dll!QueryUmsThreadInformation` |
+| `QueryUsersOnEncryptedFile` |  | `advapi32.dll!QueryUsersOnEncryptedFile` |
 | `QueueUserAPC` |  | `kernel32.dll!QueueUserAPC` |
 | `QueueUserAPC2` |  | `kernel32.dll!QueueUserAPC2` |
 | `QueueUserWorkItem` |  | `kernel32.dll!QueueUserWorkItem` |
 | `ReOpenFile` | [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `ReadDirectoryChanges` | [`VerifyDirectoryChanges`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `ReadEncryptedFileRaw` |  | `advapi32.dll!ReadEncryptedFileRaw` |
 | `ReadFile` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyAnonymousPipe`](System/Pipes/PipesTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `ReadFileEx` |  | `kernel32.dll!ReadFileEx` |
+| `ReadFileScatter` |  | `kernel32.dll!ReadFileScatter` |
 | `RegisterWaitForSingleObject` |  | `kernel32.dll!RegisterWaitForSingleObject` |
 | `ReleaseMutex` | [`VerifyMutex`](System/Threading/ThreadingTests.qs) · [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `ReleaseMutexWhenCallbackReturns` |  | `kernel32.dll!ReleaseMutexWhenCallbackReturns` |
@@ -308,6 +403,8 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `ReleaseSemaphore` | [`VerifySemaphoreAndMultipleWait`](System/Threading/ThreadingTests.qs) · [`VerifyNamedMutexAndSemaphore`](System/Threading/ThreadingTests.qs) |  |
 | `ReleaseSemaphoreWhenCallbackReturns` |  | `kernel32.dll!ReleaseSemaphoreWhenCallbackReturns` |
 | `RemoveDirectory` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `RemoveDllDirectory` |  | `kernel32.dll!RemoveDllDirectory` |
+| `RemoveUsersFromEncryptedFile` |  | `advapi32.dll!RemoveUsersFromEncryptedFile` |
 | `ReplaceFile` | [`VerifyFileCopyAndReplace`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `ResetEvent` | [`VerifyEvent`](System/Threading/ThreadingTests.qs) |  |
 | `ResumeThread` | [`VerifyNativeThread`](System/Threading/ThreadingTests.qs) |  |
@@ -349,6 +446,9 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `SearchPath` | [`VerifyFileCopyAndReplace`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `SetCriticalSectionSpinCount` | [`VerifySynchronizationLocks`](System/Threading/ThreadingTests.qs) |  |
 | `SetCurrentDirectory` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `SetDefaultDllDirectories` |  | `kernel32.dll!SetDefaultDllDirectories` |
+| `SetDllDirectory` |  | `kernel32.dll!SetDllDirectoryW` |
+| `SetDllDirectoryA` |  | `kernel32.dll!SetDllDirectoryA` |
 | `SetEndOfFile` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `SetEnvironmentVariable` | [`VerifyEnvironment`](System/Environment/EnvironmentTests.qs) |  |
 | `SetEvent` | [`VerifyEvent`](System/Threading/ThreadingTests.qs) |  |
@@ -356,11 +456,16 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `SetFileApisToANSI` | [`VerifyFileEncoding`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `SetFileApisToOEM` | [`VerifyFileEncoding`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `SetFileAttributes` | [`VerifyPaths`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `SetFileAttributesTransacted` |  | `kernel32.dll!SetFileAttributesTransactedW` |
+| `SetFileBandwidthReservation` |  | `kernel32.dll!SetFileBandwidthReservation` |
 | `SetFileCompletionNotificationModes` | [`VerifyExtendedIoControl`](System/IO/IOTests.qs) |  |
 | `SetFileInformationByHandle` | [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `SetFileIoOverlappedRange` |  | `kernel32.dll!SetFileIoOverlappedRange` |
 | `SetFilePointer` | [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `SetFilePointerEx` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `SetFileShortName` |  | `kernel32.dll!SetFileShortNameW` |
 | `SetFileTime` | [`VerifyFileTimes`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `SetFileValidData` |  | `kernel32.dll!SetFileValidData` |
 | `SetHandleInformation` | [`VerifyHandles`](Foundation/FoundationTests.qs) |  |
 | `SetLastError` | [`VerifyFoundationErrors`](Foundation/FoundationTests.qs) |  |
 | `SetLastErrorEx` | [`VerifyFoundationErrors`](Foundation/FoundationTests.qs) |  |
@@ -380,6 +485,7 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `SetProcessShutdownParameters` |  | `kernel32.dll!SetProcessShutdownParameters` |
 | `SetProcessWorkingSetSize` |  | `kernel32.dll!SetProcessWorkingSetSize` |
 | `SetProtectedPolicy` |  | `kernel32.dll!SetProtectedPolicy` |
+| `SetSearchPathMode` |  | `kernel32.dll!SetSearchPathMode` |
 | `SetThreadAffinityMask` |  | `kernel32.dll!SetThreadAffinityMask` |
 | `SetThreadDescription` | [`VerifyThreadDescription`](System/Threading/ThreadingTests.qs) |  |
 | `SetThreadGroupAffinity` |  | `kernel32.dll!SetThreadGroupAffinity` |
@@ -401,9 +507,11 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `SetThreadpoolWaitEx` |  | `kernel32.dll!SetThreadpoolWaitEx` |
 | `SetTimerQueueTimer` |  | `kernel32.dll!SetTimerQueueTimer` |
 | `SetUmsThreadInformation` |  | `kernel32.dll!SetUmsThreadInformation` |
+| `SetUserFileEncryptionKey` |  | `advapi32.dll!SetUserFileEncryptionKey` |
 | `SetWaitableTimer` | [`VerifyWaitableTimer`](System/Threading/ThreadingTests.qs) |  |
 | `SetWaitableTimerEx` | [`VerifyExtendedWaitableTimer`](System/Threading/ThreadingTests.qs) |  |
 | `SignalObjectAndWait` |  | `kernel32.dll!SignalObjectAndWait` |
+| `SizeofResource` |  | `kernel32.dll!SizeofResource` |
 | `Sleep` | [`VerifyClock`](System/Performance/PerformanceTests.qs) |  |
 | `SleepConditionVariableCS` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `kernel32.dll!SleepConditionVariableCS` |
 | `SleepConditionVariableSRW` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `kernel32.dll!SleepConditionVariableSRW` |
@@ -440,6 +548,8 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `UnregisterWait` |  | `kernel32.dll!UnregisterWait` |
 | `UnregisterWaitEx` |  | `kernel32.dll!UnregisterWaitEx` |
 | `UpdateProcThreadAttribute` |  | `kernel32.dll!UpdateProcThreadAttribute` |
+| `UpdateResource` |  | `kernel32.dll!UpdateResourceW` |
+| `UpdateResourceA` |  | `kernel32.dll!UpdateResourceA` |
 | `WaitForInputIdle` |  | `user32.dll!WaitForInputIdle` |
 | `WaitForMultipleObjects` | [`VerifySemaphoreAndMultipleWait`](System/Threading/ThreadingTests.qs) |  |
 | `WaitForMultipleObjectsEx` | [`VerifyNamedEvents`](System/Threading/ThreadingTests.qs) |  |
@@ -450,14 +560,30 @@ Native export checks inspect the exact P/Invoke entry point and resolve it witho
 | `WaitForThreadpoolWaitCallbacks` | [`ArmCallbackWait`, `CloseCallbackWait`](System/Threading/ThreadingTests.qs) |  |
 | `WaitForThreadpoolWorkCallbacks` | [`VerifyThreadpoolWork`](System/Threading/ThreadingTests.qs) | `kernel32.dll!WaitForThreadpoolWorkCallbacks` |
 | `WaitNamedPipe` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `WaitNamedPipeA` | [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) | `kernel32.dll!WaitNamedPipeA` |
 | `WaitOnAddress` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress` |
 | `WakeAllConditionVariable` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `kernel32.dll!WakeAllConditionVariable` |
 | `WakeByAddressAll` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `api-ms-win-core-synch-l1-2-0.dll!WakeByAddressAll` |
 | `WakeByAddressSingle` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle` |
 | `WakeConditionVariable` | [`VerifyNativeThreadingPrimitives`](System/Threading/ThreadingTests.qs) | `kernel32.dll!WakeConditionVariable` |
 | `WinExec` |  | `kernel32.dll!WinExec` |
+| `WofEnumEntries` |  | `wofutil.dll!WofEnumEntries` |
+| `WofFileEnumFiles` |  | `wofutil.dll!WofFileEnumFiles` |
 | `WofGetDriverVersion` | [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) |  |
 | `WofIsExternalFile` | [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) |  |
+| `WofSetFileDataLocation` |  | `wofutil.dll!WofSetFileDataLocation` |
+| `WofShouldCompressBinaries` |  | `wofutil.dll!WofShouldCompressBinaries` |
+| `WofWimAddEntry` |  | `wofutil.dll!WofWimAddEntry` |
+| `WofWimEnumFiles` |  | `wofutil.dll!WofWimEnumFiles` |
+| `WofWimRemoveEntry` |  | `wofutil.dll!WofWimRemoveEntry` |
+| `WofWimSuspendEntry` |  | `wofutil.dll!WofWimSuspendEntry` |
+| `WofWimUpdateEntry` |  | `wofutil.dll!WofWimUpdateEntry` |
+| `Wow64DisableWow64FsRedirection` |  | `kernel32.dll!Wow64DisableWow64FsRedirection` |
+| `Wow64EnableWow64FsRedirection` |  | `kernel32.dll!Wow64EnableWow64FsRedirection` |
+| `Wow64RevertWow64FsRedirection` |  | `kernel32.dll!Wow64RevertWow64FsRedirection` |
 | `Wow64SetThreadDefaultGuestMachine` |  | `api-ms-win-core-wow64-l1-1-1.dll!Wow64SetThreadDefaultGuestMachine` |
 | `Wow64SuspendThread` |  | `kernel32.dll!Wow64SuspendThread` |
+| `WriteEncryptedFileRaw` |  | `advapi32.dll!WriteEncryptedFileRaw` |
 | `WriteFile` | [`OpenBinaryFile`, `VerifyBinaryFile`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyDirectoryTemplateAndMove`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyFileOpenOptions`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileManagement`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileMetadata`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileAttributes`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyTypedHandleInformation`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedFileStreams`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyExtendedWofQueries`](Storage/FileSystem/FileSystemTests.qs) · [`VerifyAnonymousPipe`](System/Pipes/PipesTests.qs) · [`VerifyNamedPipe`](System/Pipes/PipesTests.qs) |  |
+| `WriteFileEx` |  | `kernel32.dll!WriteFileEx` |
+| `WriteFileGather` |  | `kernel32.dll!WriteFileGather` |

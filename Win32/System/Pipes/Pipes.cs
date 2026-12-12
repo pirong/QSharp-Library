@@ -7,6 +7,46 @@ using static QSharp.Win32.NativeHelpers;
 
 namespace QSharp.Win32
 {
+    [VerifyNativeExport]
+    public partial class CallNamedPipe
+    {
+        public class Native : CallNamedPipe
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CallNamedPipeW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string name, IntPtr inputBuffer, uint inputSize, IntPtr outputBuffer, uint outputSize,
+                IntPtr bytesRead, uint timeout);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (name, inputBuffer, inputSize, outputBuffer, outputSize, bytesRead, timeout) = args;
+                return Call(name, ToPointer(inputBuffer), ToDword(inputSize), ToPointer(outputBuffer),
+                    ToDword(outputSize), ToPointer(bytesRead), ToTimeout(timeout));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class CallNamedPipeA
+    {
+        public class Native : CallNamedPipeA
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CallNamedPipeA", ExactSpelling = true, CharSet = CharSet.Ansi, SetLastError = true)]
+            private static extern bool Call(string name, IntPtr inputBuffer, uint inputSize, IntPtr outputBuffer, uint outputSize,
+                IntPtr bytesRead, uint timeout);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (name, inputBuffer, inputSize, outputBuffer, outputSize, bytesRead, timeout) = args;
+                return Call(name, ToPointer(inputBuffer), ToDword(inputSize), ToPointer(outputBuffer),
+                    ToDword(outputSize), ToPointer(bytesRead), ToTimeout(timeout));
+            };
+        }
+    }
+
     public partial class ConnectNamedPipe
     {
         public class Native : ConnectNamedPipe
@@ -40,6 +80,27 @@ namespace QSharp.Win32
                 var (name, openMode, pipeMode, maxInstances, outBufferSize, inBufferSize, defaultTimeout, attributes) = args;
                 return Call(name, ToDword(openMode), ToDword(pipeMode), ToDword(maxInstances),
                     ToDword(outBufferSize), ToDword(inBufferSize), ToDword(defaultTimeout), ToPointer(attributes)).ToInt64();
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class CreateNamedPipeA
+    {
+        public class Native : CreateNamedPipeA
+        {
+            [DllImport("kernel32.dll", EntryPoint = "CreateNamedPipeA", ExactSpelling = true, CharSet = CharSet.Ansi, SetLastError = true)]
+            private static extern IntPtr Call(string name, uint openMode, uint pipeMode, uint maxInstances, uint outBufferSize, uint inBufferSize,
+                uint defaultTimeout, IntPtr attributes);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long, long, long, long, long, long, long), long> __Body__ => args =>
+            {
+                var (name, openMode, pipeMode, maxInstances, outBufferSize, inBufferSize, defaultTimeout, attributes) = args;
+                return Call(name, ToDword(openMode), ToDword(pipeMode), ToDword(maxInstances),
+                    ToDword(outBufferSize), ToDword(inBufferSize), ToDword(defaultTimeout),
+                    ToPointer(attributes)).ToInt64();
             };
         }
     }
@@ -95,6 +156,60 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class GetNamedPipeClientComputerNameA
+    {
+        public class Native : GetNamedPipeClientComputerNameA
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetNamedPipeClientComputerNameA", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr pipe, IntPtr computerName, uint capacity);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long), bool> __Body__ => args =>
+            {
+                var (pipe, computerName, capacity) = args;
+                return Call(ToPointer(pipe), ToPointer(computerName), ToDword(capacity));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetNamedPipeClientProcessId
+    {
+        public class Native : GetNamedPipeClientProcessId
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetNamedPipeClientProcessId", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr pipe, out uint processId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, (bool, long)> __Body__ => pipe =>
+            {
+                bool success = Call(ToPointer(pipe), out uint processId);
+                return (success, processId);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetNamedPipeClientSessionId
+    {
+        public class Native : GetNamedPipeClientSessionId
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetNamedPipeClientSessionId", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr pipe, out uint sessionId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, (bool, long)> __Body__ => pipe =>
+            {
+                bool success = Call(ToPointer(pipe), out uint sessionId);
+                return (success, sessionId);
+            };
+        }
+    }
+
     public partial class GetNamedPipeHandleState
     {
         public class Native : GetNamedPipeHandleState
@@ -121,6 +236,27 @@ namespace QSharp.Win32
         }
     }
 
+    [VerifyNativeExport]
+    public partial class GetNamedPipeHandleStateA
+    {
+        public class Native : GetNamedPipeHandleStateA
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetNamedPipeHandleStateA", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr pipe, IntPtr mode, IntPtr currentInstances, IntPtr maxCollectionCount,
+                IntPtr collectDataTimeout, IntPtr userName, uint capacity);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(long, long, long, long, long, long, long), bool> __Body__ => args =>
+            {
+                var (pipe, mode, currentInstances, maxCollectionCount, collectDataTimeout, userName, capacity) = args;
+                return Call(ToPointer(pipe), ToPointer(mode), ToPointer(currentInstances),
+                    ToPointer(maxCollectionCount), ToPointer(collectDataTimeout),
+                    ToPointer(userName), ToDword(capacity));
+            };
+        }
+    }
+
     public partial class GetNamedPipeInfo
     {
         public class Native : GetNamedPipeInfo
@@ -136,6 +272,42 @@ namespace QSharp.Win32
                 bool ok = Call(ToPointer(handle), out var flags, out var outBufferSize,
                     out var inBufferSize, out var maximumInstances);
                 return (ok, new NamedPipeInformation((flags, outBufferSize, inBufferSize, maximumInstances)));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetNamedPipeServerProcessId
+    {
+        public class Native : GetNamedPipeServerProcessId
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetNamedPipeServerProcessId", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr pipe, out uint processId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, (bool, long)> __Body__ => pipe =>
+            {
+                bool success = Call(ToPointer(pipe), out uint processId);
+                return (success, processId);
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class GetNamedPipeServerSessionId
+    {
+        public class Native : GetNamedPipeServerSessionId
+        {
+            [DllImport("kernel32.dll", EntryPoint = "GetNamedPipeServerSessionId", ExactSpelling = true, SetLastError = true)]
+            private static extern bool Call(IntPtr pipe, out uint sessionId);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<long, (bool, long)> __Body__ => pipe =>
+            {
+                bool success = Call(ToPointer(pipe), out uint sessionId);
+                return (success, sessionId);
             };
         }
     }
@@ -223,6 +395,24 @@ namespace QSharp.Win32
         {
             [DllImport("kernel32.dll", EntryPoint = "WaitNamedPipeW", ExactSpelling = true,
                 CharSet = CharSet.Unicode, SetLastError = true)]
+            private static extern bool Call(string name, uint timeout);
+
+            public Native(IOperationFactory m) : base(m) { }
+
+            public override Func<(string, long), bool> __Body__ => args =>
+            {
+                var (name, timeout) = args;
+                return Call(name, ToTimeout(timeout));
+            };
+        }
+    }
+
+    [VerifyNativeExport]
+    public partial class WaitNamedPipeA
+    {
+        public class Native : WaitNamedPipeA
+        {
+            [DllImport("kernel32.dll", EntryPoint = "WaitNamedPipeA", ExactSpelling = true, CharSet = CharSet.Ansi, SetLastError = true)]
             private static extern bool Call(string name, uint timeout);
 
             public Native(IOperationFactory m) : base(m) { }

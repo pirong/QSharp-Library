@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 namespace QSharp.Win32.Tests
 {
-    internal static class ThreadingExports
+    internal static class NativeExports
     {
         internal static Dictionary<string, string> Verify(IEnumerable<Type> operations)
         {
@@ -20,14 +20,16 @@ namespace QSharp.Win32.Tests
                     var import = native?.GetMethods(BindingFlags.Static | BindingFlags.NonPublic)
                         .Select(method => method.GetCustomAttribute<DllImportAttribute>())
                         .SingleOrDefault(attribute => attribute != null);
-                    if (import == null || !import.ExactSpelling || import.EntryPoint != operation.Name)
+                    if (import == null || !import.ExactSpelling ||
+                        (import.EntryPoint != operation.Name &&
+                            !(import.CharSet == CharSet.Unicode && import.EntryPoint == operation.Name + "W")))
                     {
                         throw new InvalidOperationException($"The native declaration for {operation.Name} is missing or mismatched.");
                     }
 
                     if (!libraries.TryGetValue(import.Value, out var library))
                     {
-                        library = NativeLibrary.Load(import.Value, typeof(ThreadingExports).Assembly, DllImportSearchPath.System32);
+                        library = NativeLibrary.Load(import.Value, typeof(NativeExports).Assembly, DllImportSearchPath.System32);
                         libraries.Add(import.Value, library);
                     }
                     if (!NativeLibrary.TryGetExport(library, import.EntryPoint, out _))

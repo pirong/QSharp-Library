@@ -259,6 +259,21 @@ namespace QSharp.Win32.Tests {
         Require(DeleteFile(path), "DeleteFile should delete the target.");
     }
 
+    operation VerifyFileEncryptionStatus(root : String) : Unit {
+        let missing = root + "\\missing-Ω.txt";
+        let (success, _) = FileEncryptionStatus(missing);
+        let error = GetLastError();
+        Require(not success and error == 2, "FileEncryptionStatus should report a missing file.");
+
+        let file = CreateFile(missing, 0, 7, 0, 1, 0x80, 0);
+        Require(file != -1, "CreateFile should create the encryption status test file.");
+        let closed = CloseHandle(file);
+        let (exists, status) = FileEncryptionStatus(missing);
+        let removed = DeleteFile(missing);
+        Require(closed and removed, "The encryption status test should clean up its file.");
+        Require(exists and status >= 0 and status <= 9, "FileEncryptionStatus should return the file's encryption status.");
+    }
+
     operation VerifyExtendedWofQueries(root : String) : Unit {
         let path = root + "\\wof-query.bin";
         let file = CreateFile(path, 0xC0000000, 7, 0, 1, 0x80, 0);

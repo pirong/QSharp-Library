@@ -5,6 +5,11 @@ using Microsoft.Quantum.Simulation.Core;
 
 namespace QSharp.Win32
 {
+    [AttributeUsage(AttributeTargets.Class)]
+    internal sealed class VerifyNativeExportAttribute : Attribute
+    {
+    }
+
     internal static class NativeHelpers
     {
         internal static IntPtr ToPointer(long x) => new IntPtr(x);
