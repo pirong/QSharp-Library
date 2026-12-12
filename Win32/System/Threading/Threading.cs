@@ -3743,7 +3743,7 @@ namespace QSharp.Win32
             {
                 var (phnewwaitobject, hobject, callback, context, dwmilliseconds, dwflags) = args;
                 return Call(ToPointer(phnewwaitobject), ToPointer(hobject), ToPointer(callback),
-                    ToPointer(context), ToDword(dwmilliseconds), ToDword(dwflags));
+                    ToPointer(context), ToTimeout(dwmilliseconds), ToDword(dwflags));
             };
         }
     }
@@ -5186,7 +5186,7 @@ namespace QSharp.Win32
             {
                 var (hobjecttosignal, hobjecttowaiton, dwmilliseconds, balertable) = args;
                 return Call(ToPointer(hobjecttosignal), ToPointer(hobjecttowaiton),
-                    ToDword(dwmilliseconds), balertable);
+                    ToTimeout(dwmilliseconds), balertable);
             };
         }
     }
@@ -5222,7 +5222,7 @@ namespace QSharp.Win32
             {
                 var (conditionvariable, criticalsection, dwmilliseconds) = args;
                 return Call(ToPointer(conditionvariable), ToPointer(criticalsection),
-                    ToDword(dwmilliseconds));
+                    ToTimeout(dwmilliseconds));
             };
         }
     }
@@ -5240,7 +5240,7 @@ namespace QSharp.Win32
             public override Func<(long, long, long, long), bool> __Body__ => args =>
             {
                 var (conditionvariable, srwlock, dwmilliseconds, flags) = args;
-                return Call(ToPointer(conditionvariable), ToPointer(srwlock), ToDword(dwmilliseconds),
+                return Call(ToPointer(conditionvariable), ToPointer(srwlock), ToTimeout(dwmilliseconds),
                     ToDword(flags));
             };
         }
@@ -5578,7 +5578,7 @@ namespace QSharp.Win32
             public override Func<(long, long), long> __Body__ => args =>
             {
                 var (hprocess, dwmilliseconds) = args;
-                return Call(ToPointer(hprocess), ToDword(dwmilliseconds));
+                return Call(ToPointer(hprocess), ToTimeout(dwmilliseconds));
             };
         }
     }
@@ -5742,7 +5742,7 @@ namespace QSharp.Win32
             {
                 var (address, compareaddress, addresssize, dwmilliseconds) = args;
                 return Call(ToPointer(address), ToPointer(compareaddress),
-                    ToUIntPointer(addresssize), ToDword(dwmilliseconds));
+                    ToUIntPointer(addresssize), ToTimeout(dwmilliseconds));
             };
         }
     }

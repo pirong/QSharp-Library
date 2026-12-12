@@ -14,7 +14,7 @@ using Microsoft.Quantum.Simulation.Simulators;
 
 namespace QSharp.Win32.Tests
 {
-    internal static class Program
+    internal static partial class Program
     {
         [UnmanagedFunctionPointer(CallingConvention.Winapi)]
         private delegate void WaitCallback(IntPtr instance, IntPtr context, IntPtr wait, uint result);
@@ -77,6 +77,10 @@ namespace QSharp.Win32.Tests
             TestCase[] tests =
             {
                 new("Binary file round trip", TestBinaryFile, "Storage/FileSystem/FileSystemTests.qs", nameof(OpenBinaryFile), nameof(VerifyBinaryFile)),
+                new("Legacy file seek, read, and copy", TestLegacyFiles,
+                    "Storage/FileSystem/LegacyFileTests.qs", nameof(VerifyLegacyFiles)),
+                new("Missing encrypted file status", TestMissingEncryptedFile,
+                    "Storage/FileSystem/LegacyFileTests.qs", nameof(VerifyMissingEncryptedFile)),
                 new("Unicode paths and file management", TestPaths, "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyPaths)),
                 new("File enumeration", TestFileEnumeration, "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyFileEnumeration)),
                 new("Copying, replacing, and finding files", TestFileCopyAndReplace, "Storage/FileSystem/FileSystemTests.qs",
@@ -116,6 +120,30 @@ namespace QSharp.Win32.Tests
                     "System/IO/IOTests.qs", nameof(VerifyCompletionPort)),
                 new("Load and release a system DLL", sim => VerifyLibraryLoading.Run(sim),
                     "System/LibraryLoader/LibraryLoaderTests.qs", nameof(VerifyLibraryLoading)),
+                new("DLL loader addresses and directory cookie", TestLoaderAddresses,
+                    "System/LibraryLoader/LibraryLoaderTests.qs", nameof(VerifyLoaderAddresses)),
+                new("Update, enumerate, and read private PE resources", TestResourceBindings,
+                    "System/LibraryLoader/ResourceTests.qs", nameof(WriteTestResources), nameof(VerifyTestResources)),
+                new("Processor, stack, and NUMA queries", TestProcessorSignatures,
+                    "System/Threading/ThreadingSignatureTests.qs", nameof(VerifyProcessorQueries), nameof(VerifyNumaNode)),
+                new("Process and thread native output buffers", TestProcessSignatures,
+                    "System/Threading/ThreadingSignatureTests.qs", nameof(VerifyProcessQueries)),
+                new("Private thread-pool configuration", TestThreadpoolSignatures,
+                    "System/Threading/ThreadingSignatureTests.qs", nameof(VerifyThreadpoolConfiguration)),
+                new("ANSI synchronization objects", TestAnsiSynchronization,
+                    "System/Threading/ThreadingSignatureTests.qs", nameof(VerifyAnsiSynchronization)),
+                new("Native lists, barrier, and one-time initialization", TestNativeCollections,
+                    "System/Threading/NativeRuntimeTests.qs", nameof(VerifyNativeListsAndBarrier), nameof(VerifyNativeInitOnce)),
+                new("Native process, thread, and system queries", TestAdditionalThreadQueries,
+                    "System/Threading/NativeRuntimeTests.qs", nameof(VerifyAdditionalThreadQueries)),
+                new("Private timer queue and thread-pool timer", TestNativeTimers,
+                    "System/Threading/NativeRuntimeTests.qs", nameof(VerifyNativeTimerQueue), nameof(VerifyNativeTimerQueueCleanup), nameof(VerifyNativePoolTimer)),
+                new("Thread-pool I/O notification cancellation", TestNativePoolIo,
+                    "System/Threading/NativeRuntimeTests.qs", nameof(VerifyNativePoolIo)),
+                new("Standard and serial real-time work queues", TestRealtimeQueues,
+                    "System/Threading/RealtimeQueueTests.qs", nameof(StartRealtimeQueuePlatform), nameof(LockRealtimeQueuePlatform),
+                    nameof(AllocateRealtimeQueue), nameof(AllocateSerialRealtimeQueue), nameof(LockRealtimeQueue),
+                    nameof(UnlockRealtimeQueue), nameof(UnlockRealtimeQueuePlatform), nameof(StopRealtimeQueuePlatform)),
                 new("File encryption status", sim => WithTempDirectory(root => VerifyFileEncryptionStatus.Run(sim, root)),
                     "Storage/FileSystem/FileSystemTests.qs", nameof(VerifyFileEncryptionStatus)),
                 new("WOF queries", sim => WithTempDirectory(root => VerifyExtendedWofQueries.Run(sim, root)),
@@ -175,6 +203,10 @@ namespace QSharp.Win32.Tests
                     "System/Pipes/PipesTests.qs", nameof(VerifyNamedPipe)),
                 new("Named pipe message transaction", TestPipeTransaction,
                     "System/Pipes/PipesTests.qs", nameof(VerifyPipeTransaction)),
+                new("ANSI named-pipe output buffers", TestAnsiPipeBuffers,
+                    "System/Pipes/NativePipeTests.qs", nameof(VerifyAnsiPipeBuffers)),
+                new("ANSI and Unicode named-pipe calls", TestCallNamedPipe,
+                    "System/Pipes/NativePipeTests.qs", nameof(VerifyCallNamedPipe)),
                 new("Native thread-pool callback", TestThreadPoolCallback,
                     "System/Threading/ThreadingTests.qs", nameof(ArmCallbackWait), nameof(CloseCallbackWait)),
                 new("Reject an out-of-range byte", sim => ExpectException<OverflowException>(
@@ -290,6 +322,113 @@ namespace QSharp.Win32.Tests
             }
             Console.Error.WriteLine($"Coverage map is missing or stale at {path}. Regenerate it with --write-coverage.");
             return 1;
+        }
+
+        private static Task TestProcessorSignatures(QuantumSimulator simulator) =>
+            WithNativeStorage(96, async buffer =>
+            {
+                await VerifyProcessorQueries.Run(simulator, buffer.ToInt64());
+                ushort group = unchecked((ushort)Marshal.ReadInt16(buffer));
+                int processor = Marshal.ReadByte(buffer, 2);
+                ushort node = unchecked((ushort)Marshal.ReadInt16(buffer, 64));
+                uint highestNode = unchecked((uint)Marshal.ReadInt32(buffer, 48));
+                long low = Marshal.ReadIntPtr(buffer, 16).ToInt64();
+                long high = Marshal.ReadIntPtr(buffer, 32).ToInt64();
+                if (low == 0 || high <= low || node > highestNode)
+                {
+                    throw new InvalidOperationException("Unexpected native stack limits or NUMA node number.");
+                }
+
+                await VerifyNumaNode.Run(simulator, node, buffer.ToInt64());
+                ulong mask = IntPtr.Size == 8 ? unchecked((ulong)Marshal.ReadInt64(buffer)) :
+                    unchecked((uint)Marshal.ReadInt32(buffer));
+                ushort maskGroup = unchecked((ushort)Marshal.ReadInt16(buffer, IntPtr.Size));
+                if (mask == 0 || (maskGroup == group && (mask & (1UL << processor)) == 0))
+                {
+                    throw new InvalidOperationException("The NUMA processor mask should contain a processor from the queried node.");
+                }
+            });
+
+        private static Task TestProcessSignatures(QuantumSimulator simulator) =>
+            WithNativeStorage(352, async buffer =>
+            {
+                Marshal.WriteInt16(buffer, 208, 64);
+                Marshal.WriteInt32(buffer, 128, -1);
+                await VerifyProcessQueries.Run(simulator, buffer.ToInt64(), Environment.ProcessId);
+                long minimum = Marshal.ReadIntPtr(buffer, 96).ToInt64();
+                long maximum = Marshal.ReadIntPtr(buffer, 112).ToInt64();
+                int wow64 = Marshal.ReadInt32(buffer, 144);
+                ushort processMachine = unchecked((ushort)Marshal.ReadInt16(buffer, 160));
+                ushort nativeMachine = unchecked((ushort)Marshal.ReadInt16(buffer, 176));
+                int groupCount = Marshal.ReadInt16(buffer, 208);
+                if (minimum <= 0 || maximum < minimum || Marshal.ReadInt32(buffer, 128) != 0 ||
+                    nativeMachine == 0 || (nativeMachine == 0x8664 && (processMachine != 0) != (wow64 != 0)) ||
+                    groupCount < 1 || groupCount > 64)
+                {
+                    throw new InvalidOperationException("Unexpected process working set, machine, or processor group output.");
+                }
+            });
+
+        private static Task TestThreadpoolSignatures(QuantumSimulator simulator) =>
+            WithNativeStorage(32, async buffer =>
+            {
+                Marshal.WriteIntPtr(buffer, 0, new IntPtr(1024 * 1024));
+                Marshal.WriteIntPtr(buffer, IntPtr.Size, new IntPtr(64 * 1024));
+                await VerifyThreadpoolConfiguration.Run(simulator, buffer.ToInt64());
+                if (Marshal.ReadIntPtr(buffer, 16) != Marshal.ReadIntPtr(buffer) ||
+                    Marshal.ReadIntPtr(buffer, 16 + IntPtr.Size) != Marshal.ReadIntPtr(buffer, IntPtr.Size))
+                {
+                    throw new InvalidOperationException("The private pool should report the configured stack reserve and commit.");
+                }
+            });
+
+        private static Task TestAnsiSynchronization(QuantumSimulator simulator) =>
+            WithNativeStorage(256, async buffer =>
+            {
+                string name = UniqueName("signature");
+                Marshal.Copy(Encoding.ASCII.GetBytes(name + "\0"), 0, buffer, name.Length + 1);
+                Marshal.Copy(Encoding.Unicode.GetBytes(name + "\0"), 0, IntPtr.Add(buffer, 96), 2 * (name.Length + 1));
+                await VerifyAnsiSynchronization.Run(simulator, buffer.ToInt64(), buffer.ToInt64() + 96);
+            });
+
+        private static Task TestLoaderAddresses(QuantumSimulator simulator)
+        {
+            const int ModuleOffset = 32;
+            const int AnsiModuleOffset = 48;
+            const int PathOffset = 64;
+            const int WideDirectoryOffset = PathOffset + 32768;
+            const int AnsiDirectoryOffset = WideDirectoryOffset + 32768 * sizeof(char);
+            return WithTempDirectory(root => WithNativeStorage(AnsiDirectoryOffset + 32768, async buffer =>
+            {
+                string library = Path.Combine(Environment.SystemDirectory, "ntdll.dll");
+                byte[] exportName = Encoding.ASCII.GetBytes("RtlGetVersion\0");
+                Marshal.Copy(exportName, 0, buffer, exportName.Length);
+                long address = buffer.ToInt64();
+                await VerifyLoaderAddresses.Run(simulator, library, root, address, address + PathOffset,
+                    address + ModuleOffset, address + AnsiModuleOffset, address + WideDirectoryOffset,
+                    address + AnsiDirectoryOffset);
+                string reportedPath = Marshal.PtrToStringAnsi(IntPtr.Add(buffer, PathOffset));
+                IntPtr module = Marshal.ReadIntPtr(buffer, ModuleOffset);
+                if (!string.Equals(reportedPath, library, StringComparison.OrdinalIgnoreCase) ||
+                    module == IntPtr.Zero || module != Marshal.ReadIntPtr(buffer, AnsiModuleOffset))
+                {
+                    throw new InvalidOperationException("The ANSI path and both address lookups should describe the same system DLL.");
+                }
+            }));
+        }
+
+        private static async Task WithNativeStorage(int size, Func<IntPtr, Task> test)
+        {
+            IntPtr buffer = Marshal.AllocHGlobal(size);
+            try
+            {
+                Marshal.Copy(new byte[size], 0, buffer, size);
+                await test(buffer);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
 
         private static async Task TestIoControl(QuantumSimulator simulator)

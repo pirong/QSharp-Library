@@ -73,7 +73,7 @@ namespace QSharp.Win32.Tests {
         Require(not criticalWait and criticalError == 1460 and not srwWait and srwError == 1460,
             "A condition variable with no signal should time out with either kind of lock.");
 
-        let changed = WaitOnAddress(address, comparison, 4, 0);
+        let changed = WaitOnAddress(address, comparison, 4, -1);
         WakeByAddressSingle(address);
         WakeByAddressAll(address);
         Require(changed, "WaitOnAddress should return immediately for different values.");
